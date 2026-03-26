@@ -1,0 +1,41 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Zero1</title>
+   
+
+
+    <!-- CSS Files
+    ================================================== -->
+    <link href="css/bootstrap.min.css" rel="stylesheet" type="text/css" id="bootstrap">
+    <link href="css/vendors.css" rel="stylesheet" type="text/css" asp-append-version="true">
+        <link href="css/swiper.css" rel="stylesheet" type="text/css" asp-append-version="true">
+            <link href="css/style.css" rel="stylesheet" type="text/css" asp-append-version="true">
+    <!-- custom css -->
+                <link href="css/swiper-custom-1.css" rel="stylesheet" type="text/css" asp-append-version="true">
+    <!-- color scheme -->
+                    <link id="colors" href="css/colors/scheme-01.css" rel="stylesheet" type="text/css" asp-append-version="true">
+</head>
+<body class="dark-scheme">
+   
+    <div id="wrapper">
+        
+        @await Component.InvokeAsync("Navbar")
+        @RenderBody()
+       
+    </div>
+
+    @await Component.InvokeAsync("Footer")
+
+
+    <script src="js/vendors.js"></script>
+    <script src="js/designesia.js"></script>
+    <script src="js/countdown-custom.js"></script>
+    <script src="js/custom-marquee.js"></script>
+    <script src="js/swiper.js"></script>
+    <script src="js/custom-swiper-1.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
