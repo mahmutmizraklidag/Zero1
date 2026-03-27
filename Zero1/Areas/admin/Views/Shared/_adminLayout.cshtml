@@ -1,49 +1,586 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+﻿@{
+    var pageTitle = ViewData["Title"]?.ToString() ?? "Admin Panel";
+    var currentPath = Context.Request.Path.Value?.ToLower() ?? "";
+
+    string IsActive(string url)
+    {
+        return currentPath.StartsWith(url.ToLower()) ? "active" : "";
+    }
+}
+
+<!DOCTYPE html>
+<html lang="tr">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Zero1</title>
+    <title>@pageTitle - Zero1 Admin</title>
+
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/Zero1.styles.css" asp-append-version="true" />
+
+    <style>
+            :root {
+                --sidebar-width: 280px;
+                --sidebar-bg: linear-gradient(180deg, #0f172a 0%, #111827 100%);
+                --sidebar-text: rgba(255,255,255,.78);
+                --sidebar-text-active: #ffffff;
+                --sidebar-hover: rgba(255,255,255,.08);
+                --sidebar-active: linear-gradient(135deg, #4f46e5, #7c3aed);
+                --app-bg: #f8fafc;
+                --card-bg: #ffffff;
+                --border-color: #e5e7eb;
+                --text-main: #111827;
+                --text-muted: #6b7280;
+                --shadow-soft: 0 10px 30px rgba(15, 23, 42, 0.08);
+                --topbar-height: 78px;
+            }
+
+            * {
+                box-sizing: border-box;
+            }
+
+            html, body {
+                margin: 0;
+                padding: 0;
+                min-height: 100%;
+                background: var(--app-bg);
+                font-family: Inter, "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+                color: var(--text-main);
+            }
+
+            body {
+                overflow-x: hidden;
+            }
+
+            .admin-shell {
+                min-height: 100vh;
+                display: flex;
+            }
+
+            .admin-sidebar {
+                width: var(--sidebar-width);
+                background: var(--sidebar-bg);
+                color: #fff;
+                position: fixed;
+                inset: 0 auto 0 0;
+                z-index: 1040;
+                display: flex;
+                flex-direction: column;
+                box-shadow: 8px 0 30px rgba(2, 6, 23, 0.18);
+                transition: transform .3s ease;
+            }
+
+            .admin-sidebar__top {
+                padding: 26px 22px 18px;
+                border-bottom: 1px solid rgba(255,255,255,.08);
+            }
+
+            .admin-brand {
+                display: flex;
+                align-items: center;
+                gap: 14px;
+                text-decoration: none;
+                color: #fff;
+            }
+
+            .admin-brand__logo {
+                width: 46px;
+                height: 46px;
+                border-radius: 14px;
+                background: linear-gradient(135deg, #4f46e5, #7c3aed);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 18px;
+                font-weight: 800;
+                box-shadow: 0 10px 20px rgba(79, 70, 229, .35);
+            }
+
+            .admin-brand__text strong {
+                display: block;
+                font-size: 18px;
+                line-height: 1.2;
+                font-weight: 800;
+                letter-spacing: .2px;
+            }
+
+            .admin-brand__text span {
+                display: block;
+                font-size: 12px;
+                color: rgba(255,255,255,.65);
+                margin-top: 2px;
+            }
+
+            .admin-sidebar__nav {
+                flex: 1;
+                overflow-y: auto;
+                padding: 18px 14px 20px;
+            }
+
+            .admin-nav-group {
+                margin-bottom: 18px;
+            }
+
+            .admin-nav-title {
+                font-size: 11px;
+                font-weight: 700;
+                letter-spacing: .08em;
+                text-transform: uppercase;
+                color: rgba(255,255,255,.45);
+                padding: 8px 12px;
+                margin-bottom: 6px;
+            }
+
+            .admin-nav {
+                list-style: none;
+                margin: 0;
+                padding: 0;
+            }
+
+                .admin-nav li {
+                    margin-bottom: 6px;
+                }
+
+                .admin-nav a {
+                    display: flex;
+                    align-items: center;
+                    gap: 12px;
+                    padding: 13px 14px;
+                    border-radius: 14px;
+                    color: var(--sidebar-text);
+                    text-decoration: none;
+                    transition: .2s ease;
+                    font-size: 14px;
+                    font-weight: 600;
+                }
+
+                    .admin-nav a:hover {
+                        background: var(--sidebar-hover);
+                        color: var(--sidebar-text-active);
+                        transform: translateX(2px);
+                    }
+
+                    .admin-nav a.active {
+                        background: var(--sidebar-active);
+                        color: #fff;
+                        box-shadow: 0 12px 22px rgba(79, 70, 229, .28);
+                    }
+
+            .admin-nav__icon {
+                width: 20px;
+                text-align: center;
+                font-size: 15px;
+                opacity: .95;
+            }
+
+            .admin-sidebar__footer {
+                padding: 18px;
+                border-top: 1px solid rgba(255,255,255,.08);
+            }
+
+            .sidebar-footer-card {
+                background: rgba(255,255,255,.06);
+                border: 1px solid rgba(255,255,255,.08);
+                border-radius: 18px;
+                padding: 14px;
+            }
+
+                .sidebar-footer-card small {
+                    display: block;
+                    color: rgba(255,255,255,.58);
+                    margin-bottom: 4px;
+                }
+
+                .sidebar-footer-card strong {
+                    display: block;
+                    color: #fff;
+                    font-size: 14px;
+                }
+
+            .admin-main {
+                flex: 1;
+                margin-left: var(--sidebar-width);
+                min-width: 0;
+                display: flex;
+                flex-direction: column;
+            }
+
+            .admin-topbar {
+                height: var(--topbar-height);
+                background: rgba(248,250,252,.92);
+                backdrop-filter: blur(10px);
+                border-bottom: 1px solid var(--border-color);
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 16px;
+                padding: 0 26px;
+                position: sticky;
+                top: 0;
+                z-index: 1030;
+            }
+
+            .admin-topbar__left {
+                display: flex;
+                align-items: center;
+                gap: 14px;
+                min-width: 0;
+            }
+
+            .sidebar-toggle {
+                display: none;
+                border: none;
+                background: #fff;
+                width: 42px;
+                height: 42px;
+                border-radius: 12px;
+                box-shadow: var(--shadow-soft);
+                font-size: 18px;
+            }
+
+            .admin-topbar__title {
+                min-width: 0;
+            }
+
+                .admin-topbar__title h1 {
+                    margin: 0;
+                    font-size: 24px;
+                    font-weight: 800;
+                    color: var(--text-main);
+                    line-height: 1.2;
+                }
+
+                .admin-topbar__title p {
+                    margin: 4px 0 0;
+                    color: var(--text-muted);
+                    font-size: 13px;
+                }
+
+            .admin-topbar__right {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+            }
+
+            .topbar-chip {
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                background: #fff;
+                border: 1px solid var(--border-color);
+                border-radius: 999px;
+                padding: 10px 14px;
+                font-size: 13px;
+                color: var(--text-muted);
+                box-shadow: var(--shadow-soft);
+                white-space: nowrap;
+            }
+
+            .admin-content {
+                padding: 26px;
+                flex: 1;
+            }
+
+            .admin-content-inner {
+                min-height: calc(100vh - var(--topbar-height) - 52px);
+            }
+
+            .admin-footer {
+                padding: 0 26px 24px;
+            }
+
+            .admin-footer__card {
+                background: #fff;
+                border: 1px solid var(--border-color);
+                border-radius: 18px;
+                padding: 14px 18px;
+                color: var(--text-muted);
+                font-size: 13px;
+                box-shadow: var(--shadow-soft);
+            }
+
+            .sidebar-overlay {
+                position: fixed;
+                inset: 0;
+                background: rgba(15, 23, 42, .45);
+                z-index: 1035;
+                opacity: 0;
+                visibility: hidden;
+                transition: .25s ease;
+            }
+
+                .sidebar-overlay.show {
+                    opacity: 1;
+                    visibility: visible;
+                }
+
+            @@media (max-width: 991.98px) {
+                .admin-sidebar {
+                    transform: translateX(-100%);
+                }
+
+                    .admin-sidebar.show {
+                        transform: translateX(0);
+                    }
+
+                .admin-main {
+                    margin-left: 0;
+                }
+
+                .sidebar-toggle {
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                }
+
+                .admin-topbar,
+                .admin-content,
+                .admin-footer {
+                    padding-left: 16px;
+                    padding-right: 16px;
+                }
+
+                .admin-topbar {
+                    height: auto;
+                    min-height: 72px;
+                    padding-top: 14px;
+                    padding-bottom: 14px;
+                }
+
+                .admin-topbar__title h1 {
+                    font-size: 20px;
+                }
+
+                .topbar-chip {
+                    display: none;
+                }
+            }
+
+            @@media (max-width: 575.98px) {
+                .admin-content {
+                    padding-top: 16px;
+                    padding-bottom: 16px;
+                }
+
+                .admin-footer {
+                    padding-bottom: 16px;
+                }
+
+                .admin-topbar__title p {
+                    display: none;
+                }
+            }
+            .logout-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 46px;
+    padding: 0 16px;
+    border-radius: 12px;
+    text-decoration: none;
+    background: linear-gradient(135deg, #dc2626, #ef4444);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    box-shadow: 0 10px 20px rgba(220, 38, 38, 0.20);
+    transition: .2s ease;
+    white-space: nowrap;
+}
+
+.logout-btn:hover {
+    color: #fff;
+    transform: translateY(-1px);
+    box-shadow: 0 14px 24px rgba(220, 38, 38, 0.28);
+}
+
+.logout-btn:focus,
+.logout-btn:active {
+    color: #fff;
+}
+
+@@media (max-width: 991.98px) {
+    .logout-btn {
+        height: 42px;
+        padding: 0 14px;
+        font-size: 13px;
+    }
+}
+    </style>
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">Zero1</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeAdminSidebar()"></div>
+
+    <div class="admin-shell">
+        <aside class="admin-sidebar" id="adminSidebar">
+            <div class="admin-sidebar__top">
+                <a href="/Admin" class="admin-brand">
+                    <div class="admin-brand__logo">Z</div>
+                    <div class="admin-brand__text">
+                        <strong>Zero1 Admin</strong>
+                        <span>Yönetim Paneli</span>
+                    </div>
+                </a>
+            </div>
+
+            <div class="admin-sidebar__nav">
+                <div class="admin-nav-group">
+                    <div class="admin-nav-title">İçerik Yönetimi</div>
+                    <ul class="admin-nav">
+                        <li>
+                            <a href="/Admin" class="@IsActive("/admin")">
+                                <span class="admin-nav__icon">🏠</span>
+                                 <span>Anasayfa</span>
+                            </a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+                        <li>
+                            <a href="/Admin/Slider" class="@IsActive("/admin/slider")">
+                                <span class="admin-nav__icon">🎞️</span>
+                                <span>Slider</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/Admin/About" class="@IsActive("/admin/about")">
+                                <span class="admin-nav__icon">ℹ️</span>
+                                <span>Hakkımızda</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/Admin/References" class="@IsActive("/admin/references")">
+                                <span class="admin-nav__icon">🏢</span>
+                                <span>Referanslar</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/Admin/KnowHow" class="@IsActive("/admin/knowhow")">
+                                <span class="admin-nav__icon">📝</span>
+                                <span>Know How</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/Admin/Divisions" class="@IsActive("/admin/divisions")">
+                                <span class="admin-nav__icon">📂</span>
+                                <span>Division</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/Admin/Projects" class="@IsActive("/admin/projects")">
+                                <span class="admin-nav__icon">🗂️</span>
+                                <span>Projeler</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="admin-nav-group">
+                    <div class="admin-nav-title">Sistem</div>
+                    <ul class="admin-nav">
+                        <li>
+                            <a href="/Admin/SiteSettings" class="@IsActive("/admin/sitesettings")">
+                                <span class="admin-nav__icon">⚙️</span>
+                                <span>Site Ayarları</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="/Admin/Users" class="@IsActive("/admin/users")">
+                                <span class="admin-nav__icon">👤</span>
+                                <span>Kullanıcılar</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="admin-nav-group">
+                    <div class="admin-nav-title">Kısa Yol</div>
+                    <ul class="admin-nav">
+                        <li>
+                            <a href="/" target="_blank">
+                                <span class="admin-nav__icon">🌐</span>
+                                <span>Siteyi Gör</span>
+                            </a>
                         </li>
                     </ul>
                 </div>
             </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
+
+            <div class="admin-sidebar__footer">
+                <div class="sidebar-footer-card">
+                    <small>Aktif Alan</small>
+                    <strong>@pageTitle</strong>
+                </div>
+            </div>
+        </aside>
+
+        <main class="admin-main">
+            <div class="admin-topbar">
+                <div class="admin-topbar__left">
+                    <button type="button" class="sidebar-toggle" onclick="openAdminSidebar()">☰</button>
+
+                    <div class="admin-topbar__title">
+                        <h1>@pageTitle</h1>
+                        <p>Zero1 yönetim paneli üzerinden içerik ve sistem ayarlarını yönetebilirsiniz.</p>
+                    </div>
+                </div>
+
+                <div class="admin-topbar__right">
+                    <div class="topbar-chip">
+                        <span>🛠️</span>
+                        <span>Admin Panel</span>
+                    </div>
+
+                    <div class="topbar-chip">
+                        <span>📍</span>
+                        <span>@DateTime.Now.ToString("dd.MM.yyyy")</span>
+                    </div>
+
+                    <a asp-area="Admin"
+                           asp-controller="Login"
+                           asp-action="Logout"
+                           class="logout-btn">
+                        <span>↩</span>
+                        <span>Oturumu Kapat</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="admin-content">
+                <div class="admin-content-inner">
+                    @RenderBody()
+                </div>
+            </div>
+
+            <div class="admin-footer">
+                <div class="admin-footer__card">
+                    © @DateTime.Now.Year Zero1 Admin Panel
+                </div>
+            </div>
         </main>
     </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - Zero1 - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-        </div>
-    </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <script>
+            function openAdminSidebar() {
+                document.getElementById("adminSidebar").classList.add("show");
+                document.getElementById("sidebarOverlay").classList.add("show");
+                document.body.style.overflow = "hidden";
+            }
+
+            function closeAdminSidebar() {
+                document.getElementById("adminSidebar").classList.remove("show");
+                document.getElementById("sidebarOverlay").classList.remove("show");
+                document.body.style.overflow = "";
+            }
+
+            window.addEventListener("resize", function() {
+                if (window.innerWidth > 991) {
+                    closeAdminSidebar();
+                }
+            });
+    </script>
+
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

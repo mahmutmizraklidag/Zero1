@@ -1,0 +1,414 @@
+﻿@model Zero1.Models.Admin.ProjectAdminFormViewModel
+@using Zero1.Entities
+
+@{
+    var languageItems = Html.GetEnumSelectList<Language>().ToList();
+    var languageOptionsHtml = string.Join("", languageItems.Select(x => $"<option value=\"{x.Value}\">{x.Text}</option>"));
+}
+
+<script>
+    window.projectLanguageOptionsHtml = '@Html.Raw(languageOptionsHtml)';
+</script>
+
+<form id="projectForm" enctype="multipart/form-data" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="Id" />
+
+    <div id="projectFormMessage"></div>
+
+    <div class="project-tabs">
+        <button type="button" class="project-tab-btn active" data-target="project-tab-content">İçerik</button>
+        <button type="button" class="project-tab-btn" data-target="project-tab-seo">SEO</button>
+        <button type="button" class="project-tab-btn" data-target="project-tab-gallery">Galeri</button>
+    </div>
+
+    <div id="project-tab-content" class="project-tab-pane active">
+        <div class="form-grid">
+            <div class="form-group">
+                <label asp-for="Title"></label>
+                <input asp-for="Title" id="projectTitle" class="form-input" placeholder="Proje adı giriniz" />
+                <span asp-validation-for="Title" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Language"></label>
+                <select asp-for="Language" id="projectLanguage" asp-items="Html.GetEnumSelectList<Language>()" class="form-select">
+                    <option value="">Dil seçiniz</option>
+                </select>
+                <span asp-validation-for="Language" class="text-danger"></span>
+            </div>
+
+            <div class="form-group full">
+                <label asp-for="Slug"></label>
+                <input asp-for="Slug" id="projectSlug" class="form-input" placeholder="slug-alani" />
+                <small class="form-help">Boş bırakırsan başlıktan otomatik üretilir.</small>
+                <span asp-validation-for="Slug" class="text-danger"></span>
+            </div>
+
+            <div class="form-group full">
+                <label asp-for="Description"></label>
+                <textarea asp-for="Description" class="form-textarea" rows="8" placeholder="Proje açıklaması giriniz"></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+
+            <div class="form-group full">
+                <label asp-for="MainImageFile"></label>
+                <input asp-for="MainImageFile" id="projectMainImageFile" type="file" class="form-input file-input" accept="image/*" />
+                <small class="form-help">Yeni kapak resmi seçersen mevcut kapak resmi değiştirilir.</small>
+            </div>
+
+            <div class="form-group full">
+                <div class="image-preview-box">
+                    @if (!string.IsNullOrWhiteSpace(Model.ExistingMainImage))
+                    {
+                        <img id="projectMainImagePreview" src="@Url.Content("~/img/projects/" + Model.ExistingMainImage)" alt="Kapak önizleme" class="image-preview" />
+                    }
+                    else
+                    {
+                        <img id="projectMainImagePreview" src="" alt="Kapak önizleme" class="image-preview" style="display:none;" />
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="project-tab-seo" class="project-tab-pane">
+        <div class="form-grid">
+            <div class="form-group full">
+                <label asp-for="MetaTitle"></label>
+                <input asp-for="MetaTitle" class="form-input" placeholder="Meta title giriniz" />
+                <span asp-validation-for="MetaTitle" class="text-danger"></span>
+            </div>
+
+            <div class="form-group full">
+                <label asp-for="MetaDescription"></label>
+                <textarea asp-for="MetaDescription" class="form-textarea" rows="5" placeholder="Meta description giriniz"></textarea>
+                <span asp-validation-for="MetaDescription" class="text-danger"></span>
+            </div>
+
+            <div class="form-group full">
+                <label asp-for="Keywords"></label>
+                <textarea asp-for="Keywords" class="form-textarea" rows="4" placeholder="Anahtar kelimeleri virgülle ayırarak giriniz"></textarea>
+                <span asp-validation-for="Keywords" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+
+    <div id="project-tab-gallery" class="project-tab-pane">
+        <div class="gallery-section">
+            <div class="gallery-section-header">
+                <h4>Mevcut Galeri</h4>
+                <p>Buradan mevcut görselleri kaldırabilir, dillerini değiştirebilir veya yeni dosyayla değiştirebilirsin.</p>
+            </div>
+
+            @if (Model.ExistingPhotos != null && Model.ExistingPhotos.Any())
+            {
+                <div class="existing-gallery-grid">
+                    @for (int i = 0; i < Model.ExistingPhotos.Count; i++)
+                    {
+                        <div class="existing-photo-card" data-existing-card>
+                            <input type="hidden" asp-for="ExistingPhotos[@i].Id" />
+                            <input type="hidden" asp-for="ExistingPhotos[@i].IsDeleted" class="delete-flag" />
+
+                            <div class="existing-photo-image-wrap">
+                                @if (!string.IsNullOrWhiteSpace(Model.ExistingPhotos[i].Image))
+                                {
+                                    <img src="@Url.Content("~/img/project-photos/" + Model.ExistingPhotos[i].Image)" class="existing-photo-image" alt="Galeri görseli" />
+                                }
+                            </div>
+
+                            <div class="existing-photo-body">
+                                <label class="mini-label">Dil</label>
+                                <select asp-for="ExistingPhotos[@i].Language" asp-items="Html.GetEnumSelectList<Language>()" class="form-select form-select-sm"></select>
+
+                                <label class="mini-label">Bu görseli yeni dosyayla değiştir</label>
+                                <input asp-for="ExistingPhotos[@i].ReplaceFile" type="file" class="form-input form-input-sm" accept="image/*" />
+
+                                <button type="button" class="btn-delete-soft" onclick="toggleExistingPhoto(this)">Kaldır</button>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="empty-gallery-box">Henüz galeri görseli eklenmemiş.</div>
+            }
+
+            <div class="gallery-divider"></div>
+
+            <div class="gallery-section-header">
+                <h4>Yeni Galeri Görselleri</h4>
+                <p>İstersen birden fazla yeni görsel ekleyebilirsin. Her görsel için ayrı dil seçebilirsin.</p>
+            </div>
+
+            <div class="form-group full">
+                <label>Yeni Galeri Görselleri</label>
+                <input type="file" id="newGalleryFilesInput" name="NewGalleryFiles" class="form-input" accept="image/*" multiple />
+                <small class="form-help">Seçtiklerin aşağıda kart olarak listelenir.</small>
+            </div>
+
+            <div id="newGalleryPreviewWrapper" class="new-gallery-grid"></div>
+        </div>
+    </div>
+
+    <div class="form-actions">
+        <button type="button" class="btn-secondary-custom" onclick="closeProjectModal()">Vazgeç</button>
+        <button type="submit" id="saveProjectBtn" class="btn-primary-custom">Kaydet</button>
+    </div>
+</form>
+
+<style>
+    .project-tabs {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+    }
+
+    .project-tab-btn {
+        border: none;
+        background: #f3f4f6;
+        color: #4b5563;
+        padding: 12px 16px;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 14px;
+        cursor: pointer;
+        transition: .2s ease;
+    }
+
+        .project-tab-btn.active {
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            color: #fff;
+        }
+
+    .project-tab-pane {
+        display: none;
+    }
+
+        .project-tab-pane.active {
+            display: block;
+        }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+    }
+
+        .form-group.full {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label,
+        .mini-label {
+            font-size: 14px;
+            font-weight: 700;
+            color: #374151;
+            margin-bottom: 8px;
+        }
+
+    .form-input,
+    .form-select,
+    .form-textarea {
+        width: 100%;
+        border: 1px solid #dbe3ee;
+        border-radius: 14px;
+        padding: 12px 14px;
+        font-size: 14px;
+        outline: none;
+        transition: .2s ease;
+        background: #fff;
+    }
+
+        .form-input:focus,
+        .form-select:focus,
+        .form-textarea:focus {
+            border-color: #6366f1;
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.10);
+        }
+
+    .form-input-sm,
+    .form-select-sm {
+        padding: 10px 12px;
+        font-size: 13px;
+    }
+
+    .form-textarea {
+        resize: vertical;
+        min-height: 130px;
+    }
+
+    .form-help {
+        color: #6b7280;
+        margin-top: 6px;
+        font-size: 12px;
+    }
+
+    .text-danger {
+        color: #dc2626;
+        font-size: 12px;
+        margin-top: 6px;
+    }
+
+    .image-preview-box {
+        border: 1px dashed #cbd5e1;
+        border-radius: 18px;
+        min-height: 220px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f8fafc;
+        overflow: hidden;
+    }
+
+    .image-preview {
+        width: 100%;
+        max-height: 360px;
+        object-fit: cover;
+        display: block;
+    }
+
+    .gallery-section-header h4 {
+        margin: 0 0 6px 0;
+        color: #111827;
+        font-size: 18px;
+    }
+
+    .gallery-section-header p {
+        margin: 0 0 16px 0;
+        color: #6b7280;
+        font-size: 13px;
+    }
+
+    .existing-gallery-grid,
+    .new-gallery-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .existing-photo-card,
+    .new-photo-card {
+        border: 1px solid #e5e7eb;
+        border-radius: 18px;
+        overflow: hidden;
+        background: #fff;
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+    }
+
+        .existing-photo-card.removed {
+            opacity: .45;
+            filter: grayscale(1);
+        }
+
+    .existing-photo-image-wrap,
+    .new-photo-image-wrap {
+        height: 180px;
+        background: #f8fafc;
+        overflow: hidden;
+    }
+
+    .existing-photo-image,
+    .new-photo-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+
+    .existing-photo-body,
+    .new-photo-body {
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .gallery-divider {
+        height: 1px;
+        background: #eef2f7;
+        margin: 24px 0;
+    }
+
+    .empty-gallery-box {
+        border: 1px dashed #cbd5e1;
+        border-radius: 16px;
+        padding: 22px;
+        text-align: center;
+        color: #64748b;
+        background: #f8fafc;
+    }
+
+    .btn-delete-soft,
+    .btn-remove-new {
+        border: none;
+        background: #fef2f2;
+        color: #dc2626;
+        border-radius: 12px;
+        padding: 10px 12px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+        .btn-delete-soft.undo {
+            background: #ecfdf3;
+            color: #027a48;
+        }
+
+    .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 24px;
+        flex-wrap: wrap;
+    }
+
+    .btn-secondary-custom {
+        border: none;
+        background: #eef2f7;
+        color: #344054;
+        height: 46px;
+        padding: 0 18px;
+        border-radius: 12px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    @@media (max-width: 992px) {
+        .existing-gallery-grid,
+        .new-gallery-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .project-tabs {
+            flex-direction: column;
+        }
+
+        .existing-gallery-grid,
+        .new-gallery-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .form-actions {
+            flex-direction: column-reverse;
+        }
+
+        .btn-secondary-custom,
+        .btn-primary-custom {
+            width: 100%;
+        }
+    }
+</style>

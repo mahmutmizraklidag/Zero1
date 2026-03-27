@@ -1,0 +1,249 @@
+﻿@{
+    ViewData["Title"] = "Kullanıcı Yönetimi";
+}
+
+<div class="admin-page">
+    <div class="page-header">
+        <div>
+            <h1>Kullanıcı Yönetimi</h1>
+            <p>Kullanıcıları ekleyebilir, düzenleyebilir ve silebilirsiniz.</p>
+        </div>
+
+        <button type="button" class="btn-primary-custom" onclick="openUserForm()">
+            + Yeni Kullanıcı
+        </button>
+    </div>
+
+    <div class="toolbar-card">
+        <input type="text" id="userSearch" class="search-input" placeholder="Kullanıcı adı ile ara..." />
+    </div>
+
+    <div id="messageBox"></div>
+
+    <div id="antiForgeryWrapper" style="display:none;">
+        @Html.AntiForgeryToken()
+    </div>
+
+    <div class="table-card">
+        <div id="userTableWrapper">
+            <div class="loading-box">Yükleniyor...</div>
+        </div>
+    </div>
+</div>
+
+<div class="custom-modal" id="userModal">
+    <div class="custom-modal-backdrop" onclick="closeUserModal()"></div>
+    <div class="custom-modal-dialog small-modal">
+        <div class="custom-modal-header">
+            <h3 id="userModalTitle">Kullanıcı Formu</h3>
+            <button type="button" class="modal-close-btn" onclick="closeUserModal()">×</button>
+        </div>
+        <div class="custom-modal-body" id="userModalBody">
+            <div class="loading-box">Yükleniyor...</div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .admin-page { padding: 24px; }
+    .page-header {
+        display: flex; justify-content: space-between; align-items: flex-start;
+        gap: 16px; margin-bottom: 20px; flex-wrap: wrap;
+    }
+    .page-header h1 {
+        margin: 0 0 6px 0; font-size: 30px; font-weight: 700; color: #1f2937;
+    }
+    .page-header p { margin: 0; color: #6b7280; font-size: 14px; }
+
+    .toolbar-card, .table-card {
+        background: #fff; border-radius: 18px; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.07);
+        border: 1px solid #eef2f7;
+    }
+    .toolbar-card { padding: 16px; margin-bottom: 20px; }
+    .table-card { padding: 0; overflow: hidden; }
+
+    .search-input {
+        width: 100%; max-width: 360px; height: 46px; border-radius: 12px;
+        border: 1px solid #dbe3ee; padding: 0 14px; outline: none; transition: .2s ease; font-size: 14px;
+    }
+    .search-input:focus {
+        border-color: #6366f1; box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.10);
+    }
+
+    .btn-primary-custom {
+        border: none; background: linear-gradient(135deg, #4f46e5, #7c3aed); color: #fff;
+        height: 46px; padding: 0 18px; border-radius: 12px; font-weight: 600; cursor: pointer; transition: .2s ease;
+    }
+    .btn-primary-custom:hover { transform: translateY(-1px); box-shadow: 0 10px 20px rgba(79, 70, 229, 0.25); }
+
+    .loading-box { padding: 30px; text-align: center; color: #6b7280; }
+
+    .message-alert {
+        padding: 14px 16px; border-radius: 14px; margin-bottom: 16px; font-size: 14px; line-height: 1.6;
+    }
+    .message-alert.success { background: #ecfdf3; color: #027a48; border: 1px solid #a6f4c5; }
+    .message-alert.error { background: #fef3f2; color: #b42318; border: 1px solid #fecdca; }
+
+    .custom-modal { position: fixed; inset: 0; z-index: 9999; display: none; }
+    .custom-modal.show { display: block; }
+    .custom-modal-backdrop {
+        position: absolute; inset: 0; background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(2px);
+    }
+    .custom-modal-dialog {
+        position: relative; width: min(720px, calc(100% - 24px)); margin: 30px auto; background: #fff;
+        border-radius: 22px; overflow: hidden; box-shadow: 0 20px 60px rgba(2, 6, 23, 0.25);
+        max-height: calc(100vh - 60px); display: flex; flex-direction: column;
+    }
+    .small-modal { width: min(720px, calc(100% - 24px)); }
+    .custom-modal-header {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 18px 20px; border-bottom: 1px solid #eef2f7;
+    }
+    .custom-modal-header h3 { margin: 0; font-size: 20px; font-weight: 700; color: #111827; }
+    .custom-modal-body { padding: 20px; overflow-y: auto; }
+    .modal-close-btn {
+        width: 42px; height: 42px; border-radius: 12px; border: none; background: #f3f4f6;
+        cursor: pointer; font-size: 24px; line-height: 1;
+    }
+
+    @@media (max-width: 768px) {
+        .admin-page { padding: 14px; }
+        .page-header { align-items: stretch; }
+        .btn-primary-custom { width: 100%; }
+        .search-input { max-width: 100%; }
+        .custom-modal-dialog, .small-modal {
+            width: calc(100% - 16px); margin: 8px auto; max-height: calc(100vh - 16px); border-radius: 16px;
+        }
+    }
+</style>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        loadUserTable();
+
+        document.getElementById("userSearch").addEventListener("input", function () {
+            filterUserRows(this.value);
+        });
+    });
+
+    async function loadUserTable() {
+        const wrapper = document.getElementById("userTableWrapper");
+        wrapper.innerHTML = `<div class="loading-box">Yükleniyor...</div>`;
+
+        const response = await fetch('/Admin/Users/List', { method: 'GET' });
+        const html = await response.text();
+
+        wrapper.innerHTML = html;
+        filterUserRows(document.getElementById("userSearch").value);
+    }
+
+    async function openUserForm(id = 0) {
+        const modal = document.getElementById("userModal");
+        const body = document.getElementById("userModalBody");
+        const title = document.getElementById("userModalTitle");
+
+        title.innerText = id > 0 ? "Kullanıcı Düzenle" : "Yeni Kullanıcı";
+        body.innerHTML = `<div class="loading-box">Yükleniyor...</div>`;
+        modal.classList.add("show");
+        document.body.style.overflow = "hidden";
+
+        const url = id > 0 ? `/Admin/Users/Form/${id}` : `/Admin/Users/Form`;
+
+        try {
+            const response = await fetch(url, { method: 'GET' });
+            const html = await response.text();
+
+            if (!response.ok) {
+                body.innerHTML = `<div class="message-alert error">Form yüklenemedi.<br>HTTP Kod: ${response.status}<br><br><div style="white-space:pre-wrap;">${html}</div></div>`;
+                return;
+            }
+
+            body.innerHTML = html;
+            bindUserForm();
+        } catch (error) {
+            body.innerHTML = `<div class="message-alert error">Form yüklenirken hata oluştu.<br>${error}</div>`;
+        }
+    }
+
+    function closeUserModal() {
+        document.getElementById("userModal").classList.remove("show");
+        document.body.style.overflow = "";
+    }
+
+    async function deleteUser(id) {
+        if (!confirm("Bu kullanıcıyı silmek istediğinize emin misiniz?")) return;
+
+        const token = document.querySelector('#antiForgeryWrapper input[name="__RequestVerificationToken"]').value;
+        const formData = new FormData();
+        formData.append("__RequestVerificationToken", token);
+
+        const response = await fetch(`/Admin/Users/Delete/${id}`, {
+            method: 'POST',
+            body: formData
+        });
+
+        const result = await response.json();
+
+        showUserMessage(result.message, result.success);
+
+        if (result.success) {
+            await loadUserTable();
+        }
+    }
+
+    function showUserMessage(message, isSuccess) {
+        const box = document.getElementById("messageBox");
+        box.innerHTML = `<div class="message-alert ${isSuccess ? 'success' : 'error'}">${message}</div>`;
+
+        setTimeout(() => {
+            box.innerHTML = "";
+        }, 3500);
+    }
+
+    function filterUserRows(searchText) {
+        const rows = document.querySelectorAll(".user-row");
+        const text = (searchText || "").toLocaleLowerCase("tr-TR");
+
+        rows.forEach(row => {
+            const rowText = row.innerText.toLocaleLowerCase("tr-TR");
+            row.style.display = rowText.includes(text) ? "" : "none";
+        });
+    }
+
+    function bindUserForm() {
+        const form = document.getElementById("userForm");
+
+        if (form) {
+            form.addEventListener("submit", async function (e) {
+                e.preventDefault();
+
+                const saveBtn = document.getElementById("saveUserBtn");
+                const formMessage = document.getElementById("userFormMessage");
+
+                formMessage.innerHTML = "";
+                saveBtn.disabled = true;
+                saveBtn.innerText = "Kaydediliyor...";
+
+                const formData = new FormData(form);
+
+                const response = await fetch('/Admin/Users/Save', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showUserMessage(result.message, true);
+                    closeUserModal();
+                    await loadUserTable();
+                } else {
+                    formMessage.innerHTML = `<div class="message-alert error">${result.message}</div>`;
+                }
+
+                saveBtn.disabled = false;
+                saveBtn.innerText = "Kaydet";
+            });
+        }
+    }
+</script>

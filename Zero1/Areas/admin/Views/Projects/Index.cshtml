@@ -1,0 +1,518 @@
+﻿@{
+    ViewData["Title"] = "Proje Yönetimi";
+}
+
+<div class="admin-page">
+    <div class="page-header">
+        <div>
+            <h1>Proje Yönetimi</h1>
+            <p>Projeleri ve proje galerilerini aynı ekranda yönetebilirsiniz.</p>
+        </div>
+
+        <button type="button" class="btn-primary-custom" onclick="openProjectForm()">
+            + Yeni Proje
+        </button>
+    </div>
+
+    <div class="toolbar-card">
+        <input type="text" id="projectSearch" class="search-input" placeholder="Başlık, slug, açıklama veya dil ile ara..." />
+    </div>
+
+    <div id="messageBox"></div>
+
+    <div id="antiForgeryWrapper" style="display:none;">
+        @Html.AntiForgeryToken()
+    </div>
+
+    <div class="table-card">
+        <div id="projectTableWrapper">
+            <div class="loading-box">Yükleniyor...</div>
+        </div>
+    </div>
+</div>
+
+<div class="custom-modal" id="projectModal">
+    <div class="custom-modal-backdrop" onclick="closeProjectModal()"></div>
+    <div class="custom-modal-dialog">
+        <div class="custom-modal-header">
+            <h3 id="projectModalTitle">Proje Formu</h3>
+            <button type="button" class="modal-close-btn" onclick="closeProjectModal()">×</button>
+        </div>
+        <div class="custom-modal-body" id="projectModalBody">
+            <div class="loading-box">Yükleniyor...</div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .admin-page { padding: 24px; }
+
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 16px;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+    }
+
+    .page-header h1 {
+        margin: 0 0 6px 0;
+        font-size: 30px;
+        font-weight: 700;
+        color: #1f2937;
+    }
+
+    .page-header p {
+        margin: 0;
+        color: #6b7280;
+        font-size: 14px;
+    }
+
+    .toolbar-card,
+    .table-card {
+        background: #fff;
+        border-radius: 18px;
+        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.07);
+        border: 1px solid #eef2f7;
+    }
+
+    .toolbar-card {
+        padding: 16px;
+        margin-bottom: 20px;
+    }
+
+    .table-card {
+        padding: 0;
+        overflow: hidden;
+    }
+
+    .search-input {
+        width: 100%;
+        max-width: 420px;
+        height: 46px;
+        border-radius: 12px;
+        border: 1px solid #dbe3ee;
+        padding: 0 14px;
+        outline: none;
+        transition: .2s ease;
+        font-size: 14px;
+    }
+
+    .search-input:focus {
+        border-color: #6366f1;
+        box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.10);
+    }
+
+    .btn-primary-custom {
+        border: none;
+        background: linear-gradient(135deg, #4f46e5, #7c3aed);
+        color: #fff;
+        height: 46px;
+        padding: 0 18px;
+        border-radius: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: .2s ease;
+    }
+
+    .btn-primary-custom:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 10px 20px rgba(79, 70, 229, 0.25);
+    }
+
+    .loading-box {
+        padding: 30px;
+        text-align: center;
+        color: #6b7280;
+    }
+
+    .message-alert {
+        padding: 14px 16px;
+        border-radius: 14px;
+        margin-bottom: 16px;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    .message-alert.success {
+        background: #ecfdf3;
+        color: #027a48;
+        border: 1px solid #a6f4c5;
+    }
+
+    .message-alert.error {
+        background: #fef3f2;
+        color: #b42318;
+        border: 1px solid #fecdca;
+    }
+
+    .custom-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: none;
+    }
+
+    .custom-modal.show {
+        display: block;
+    }
+
+    .custom-modal-backdrop {
+        position: absolute;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.55);
+        backdrop-filter: blur(2px);
+    }
+
+    .custom-modal-dialog {
+        position: relative;
+        width: min(1080px, calc(100% - 24px));
+        margin: 24px auto;
+        background: #fff;
+        border-radius: 22px;
+        overflow: hidden;
+        box-shadow: 0 20px 60px rgba(2, 6, 23, 0.25);
+        max-height: calc(100vh - 48px);
+        display: flex;
+        flex-direction: column;
+    }
+
+    .custom-modal-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 18px 20px;
+        border-bottom: 1px solid #eef2f7;
+    }
+
+    .custom-modal-header h3 {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 700;
+        color: #111827;
+    }
+
+    .custom-modal-body {
+        padding: 20px;
+        overflow-y: auto;
+    }
+
+    .modal-close-btn {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        border: none;
+        background: #f3f4f6;
+        cursor: pointer;
+        font-size: 24px;
+        line-height: 1;
+    }
+
+    @@media (max-width: 768px) {
+        .admin-page { padding: 14px; }
+        .page-header { align-items: stretch; }
+        .btn-primary-custom { width: 100%; }
+        .search-input { max-width: 100%; }
+
+        .custom-modal-dialog {
+            width: calc(100% - 16px);
+            margin: 8px auto;
+            max-height: calc(100vh - 16px);
+            border-radius: 16px;
+        }
+    }
+</style>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        loadProjectTable();
+
+        document.getElementById("projectSearch").addEventListener("input", function () {
+            filterProjectRows(this.value);
+        });
+    });
+
+    async function loadProjectTable() {
+        const wrapper = document.getElementById("projectTableWrapper");
+        wrapper.innerHTML = `<div class="loading-box">Yükleniyor...</div>`;
+
+        const response = await fetch('/Admin/Projects/List', {
+            method: 'GET'
+        });
+
+        const html = await response.text();
+        wrapper.innerHTML = html;
+
+        filterProjectRows(document.getElementById("projectSearch").value);
+    }
+
+    async function openProjectForm(id = 0) {
+        const modal = document.getElementById("projectModal");
+        const body = document.getElementById("projectModalBody");
+        const title = document.getElementById("projectModalTitle");
+
+        title.innerText = id > 0 ? "Proje Düzenle" : "Yeni Proje";
+        body.innerHTML = `<div class="loading-box">Yükleniyor...</div>`;
+        modal.classList.add("show");
+        document.body.style.overflow = "hidden";
+
+        const url = id > 0 ? `/Admin/Projects/Form/${id}` : `/Admin/Projects/Form`;
+
+        try {
+            const response = await fetch(url, { method: 'GET' });
+            const html = await response.text();
+
+            if (!response.ok) {
+                body.innerHTML = `
+                    <div class="message-alert error">
+                        Form yüklenemedi.<br>
+                        HTTP Kod: ${response.status}<br><br>
+                        <div style="white-space:pre-wrap;">${html}</div>
+                    </div>`;
+                return;
+            }
+
+            body.innerHTML = html;
+            bindProjectForm();
+        } catch (error) {
+            body.innerHTML = `
+                <div class="message-alert error">
+                    Form yüklenirken hata oluştu.<br>
+                    ${error}
+                </div>`;
+        }
+    }
+
+    function closeProjectModal() {
+        document.getElementById("projectModal").classList.remove("show");
+        document.body.style.overflow = "";
+    }
+
+    async function deleteProject(id) {
+        if (!confirm("Bu projeyi ve bağlı galeri görsellerini silmek istediğinize emin misiniz?")) return;
+
+        const token = document.querySelector('#antiForgeryWrapper input[name="__RequestVerificationToken"]').value;
+        const formData = new FormData();
+        formData.append("__RequestVerificationToken", token);
+
+        const response = await fetch(`/Admin/Projects/Delete/${id}`, {
+            method: 'POST',
+            body: formData
+        });
+
+        const result = await response.json();
+
+        showProjectMessage(result.message, result.success);
+
+        if (result.success) {
+            await loadProjectTable();
+        }
+    }
+
+    function showProjectMessage(message, isSuccess) {
+        const box = document.getElementById("messageBox");
+        box.innerHTML = `<div class="message-alert ${isSuccess ? 'success' : 'error'}">${message}</div>`;
+
+        setTimeout(() => {
+            box.innerHTML = "";
+        }, 3500);
+    }
+
+    function filterProjectRows(searchText) {
+        const rows = document.querySelectorAll(".project-row");
+        const text = (searchText || "").toLocaleLowerCase("tr-TR");
+
+        rows.forEach(row => {
+            const rowText = row.innerText.toLocaleLowerCase("tr-TR");
+            row.style.display = rowText.includes(text) ? "" : "none";
+        });
+    }
+
+    function bindProjectForm() {
+        const form = document.getElementById("projectForm");
+        const mainImageInput = document.getElementById("projectMainImageFile");
+        const mainPreview = document.getElementById("projectMainImagePreview");
+        const titleInput = document.getElementById("projectTitle");
+        const slugInput = document.getElementById("projectSlug");
+        const projectLanguage = document.getElementById("projectLanguage");
+        const newGalleryInput = document.getElementById("newGalleryFilesInput");
+        const newGalleryWrapper = document.getElementById("newGalleryPreviewWrapper");
+
+        let slugTouched = !!(slugInput && slugInput.value && slugInput.value.trim() !== "");
+        let selectedGalleryFiles = new DataTransfer();
+
+        document.querySelectorAll(".project-tab-btn").forEach(btn => {
+            btn.addEventListener("click", function () {
+                const target = this.getAttribute("data-target");
+
+                document.querySelectorAll(".project-tab-btn").forEach(x => x.classList.remove("active"));
+                document.querySelectorAll(".project-tab-pane").forEach(x => x.classList.remove("active"));
+
+                this.classList.add("active");
+                document.getElementById(target).classList.add("active");
+            });
+        });
+
+        if (slugInput) {
+            slugInput.addEventListener("input", function () {
+                slugTouched = true;
+                this.value = createProjectSlug(this.value);
+            });
+        }
+
+        if (titleInput && slugInput) {
+            titleInput.addEventListener("input", function () {
+                if (!slugTouched) {
+                    slugInput.value = createProjectSlug(this.value);
+                }
+            });
+        }
+
+        if (mainImageInput && mainPreview) {
+            mainImageInput.addEventListener("change", function () {
+                const file = this.files[0];
+                if (!file) return;
+
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    mainPreview.src = e.target.result;
+                    mainPreview.style.display = "block";
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        if (newGalleryInput) {
+            newGalleryInput.addEventListener("change", function () {
+                const files = Array.from(this.files || []);
+                files.forEach(file => selectedGalleryFiles.items.add(file));
+                this.files = selectedGalleryFiles.files;
+                renderNewGalleryCards();
+            });
+        }
+
+        function renderNewGalleryCards() {
+            const oldSelections = Array.from(newGalleryWrapper.querySelectorAll("select")).map(x => x.value);
+            newGalleryWrapper.innerHTML = "";
+
+            Array.from(selectedGalleryFiles.files).forEach((file, index) => {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    const selectedLang = oldSelections[index] || projectLanguage.value || "";
+                    const card = document.createElement("div");
+                    card.className = "new-photo-card";
+                    card.innerHTML = `
+                        <div class="new-photo-image-wrap">
+                            <img src="${e.target.result}" class="new-photo-image" alt="Yeni galeri görseli" />
+                        </div>
+                        <div class="new-photo-body">
+                            <div class="mini-label">${escapeHtml(file.name)}</div>
+                            <select name="NewGalleryLanguages[${index}]" class="form-select form-select-sm">
+                                <option value="">Dil seçiniz</option>
+                                ${window.projectLanguageOptionsHtml}
+                            </select>
+                            <button type="button" class="btn-remove-new" onclick="removeNewGalleryFile(${index})">Listeden Kaldır</button>
+                        </div>
+                    `;
+                    newGalleryWrapper.appendChild(card);
+
+                    const select = card.querySelector("select");
+                    if (selectedLang) {
+                        select.value = selectedLang;
+                    }
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        window.removeNewGalleryFile = function (index) {
+            const dt = new DataTransfer();
+            Array.from(selectedGalleryFiles.files).forEach((file, i) => {
+                if (i !== index) dt.items.add(file);
+            });
+
+            selectedGalleryFiles = dt;
+            newGalleryInput.files = selectedGalleryFiles.files;
+            renderNewGalleryCards();
+        };
+
+        if (form) {
+            form.addEventListener("submit", async function (e) {
+                e.preventDefault();
+
+                const saveBtn = document.getElementById("saveProjectBtn");
+                const formMessage = document.getElementById("projectFormMessage");
+
+                formMessage.innerHTML = "";
+                saveBtn.disabled = true;
+                saveBtn.innerText = "Kaydediliyor...";
+
+                const formData = new FormData(form);
+
+                const response = await fetch('/Admin/Projects/Save', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showProjectMessage(result.message, true);
+                    closeProjectModal();
+                    await loadProjectTable();
+                } else {
+                    formMessage.innerHTML = `<div class="message-alert error">${result.message}</div>`;
+                }
+
+                saveBtn.disabled = false;
+                saveBtn.innerText = "Kaydet";
+            });
+        }
+    }
+
+    function toggleExistingPhoto(button) {
+        const card = button.closest("[data-existing-card]");
+        const flag = card.querySelector(".delete-flag");
+        const isRemoved = flag.value === "true";
+
+        if (isRemoved) {
+            flag.value = "false";
+            card.classList.remove("removed");
+            button.classList.remove("undo");
+            button.innerText = "Kaldır";
+        } else {
+            flag.value = "true";
+            card.classList.add("removed");
+            button.classList.add("undo");
+            button.innerText = "Geri Al";
+        }
+    }
+
+    function createProjectSlug(text) {
+        if (!text) return "";
+
+        return text
+            .toString()
+            .toLocaleLowerCase("tr-TR")
+            .replace(/ı/g, "i")
+            .replace(/ğ/g, "g")
+            .replace(/ü/g, "u")
+            .replace(/ş/g, "s")
+            .replace(/ö/g, "o")
+            .replace(/ç/g, "c")
+            .replace(/[^a-z0-9\s-]/g, "")
+            .replace(/\s+/g, "-")
+            .replace(/-+/g, "-")
+            .replace(/^-+|-+$/g, "");
+    }
+
+    function escapeHtml(text) {
+        return text
+            .replaceAll("&", "&amp;")
+            .replaceAll("<", "&lt;")
+            .replaceAll(">", "&gt;")
+            .replaceAll('"', "&quot;")
+            .replaceAll("'", "&#039;");
+    }
+</script>

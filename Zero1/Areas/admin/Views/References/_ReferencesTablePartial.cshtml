@@ -1,0 +1,181 @@
+﻿@model List<Zero1.Entities.References>
+
+@if (Model == null || !Model.Any())
+{
+    <div class="empty-state">
+        <div class="empty-icon">🏢</div>
+        <h3>Kayıt bulunamadı</h3>
+        <p>Henüz referans kaydı eklenmemiş.</p>
+    </div>
+}
+else
+{
+    <div class="table-responsive-custom">
+        <table class="custom-table">
+            <thead>
+                <tr>
+                    <th style="width:100px;">Logo / Resim</th>
+                    <th>Firma Adı</th>
+                    <th style="width:140px;">Dil</th>
+                    <th style="width:170px;">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr class="references-row">
+                        <td>
+                            @if (!string.IsNullOrWhiteSpace(item.Image))
+                            {
+                                <img src="@Url.Content("~/img/references/" + item.Image)" alt="@item.Name" class="table-image" />
+                            }
+                            else
+                            {
+                                <div class="no-image">Resim Yok</div>
+                            }
+                        </td>
+                        <td>
+                            <div class="title-cell">@item.Name</div>
+                        </td>
+                        <td>
+                            <span class="lang-badge">@item.Language</span>
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <button type="button" class="btn-edit" onclick="openReferencesForm(@item.Id)">Düzenle</button>
+                                <button type="button" class="btn-delete" onclick="deleteReferences(@item.Id)">Sil</button>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+<style>
+    .table-responsive-custom {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .custom-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+        .custom-table thead th {
+            background: #f8fafc;
+            color: #475467;
+            font-size: 13px;
+            font-weight: 700;
+            padding: 16px;
+            border-bottom: 1px solid #e5e7eb;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        .custom-table tbody td {
+            padding: 16px;
+            border-bottom: 1px solid #eef2f7;
+            vertical-align: middle;
+        }
+
+        .custom-table tbody tr:hover {
+            background: #fafbff;
+        }
+
+    .table-image {
+        width: 72px;
+        height: 72px;
+        object-fit: cover;
+        border-radius: 14px;
+        border: 1px solid #e5e7eb;
+        background: #fff;
+    }
+
+    .no-image {
+        width: 72px;
+        height: 72px;
+        border-radius: 14px;
+        background: #f3f4f6;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        color: #6b7280;
+        text-align: center;
+        padding: 4px;
+    }
+
+    .title-cell {
+        font-weight: 700;
+        color: #111827;
+        font-size: 15px;
+    }
+
+    .lang-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 72px;
+        padding: 8px 12px;
+        border-radius: 999px;
+        background: #eef2ff;
+        color: #4338ca;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .btn-edit,
+    .btn-delete {
+        border: none;
+        padding: 10px 14px;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: .2s ease;
+    }
+
+    .btn-edit {
+        background: #eff6ff;
+        color: #1d4ed8;
+    }
+
+    .btn-delete {
+        background: #fef2f2;
+        color: #dc2626;
+    }
+
+        .btn-edit:hover,
+        .btn-delete:hover {
+            transform: translateY(-1px);
+        }
+
+    .empty-state {
+        padding: 50px 20px;
+        text-align: center;
+    }
+
+    .empty-icon {
+        font-size: 42px;
+        margin-bottom: 10px;
+    }
+
+    .empty-state h3 {
+        margin: 0 0 8px 0;
+        color: #111827;
+    }
+
+    .empty-state p {
+        margin: 0;
+        color: #6b7280;
+    }
+</style>

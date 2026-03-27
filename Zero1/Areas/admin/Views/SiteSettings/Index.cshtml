@@ -1,0 +1,292 @@
+﻿@{
+    ViewData["Title"] = "Site Ayarları";
+}
+
+<div class="admin-page">
+    <div class="page-header">
+        <div>
+            <h1>Site Ayarları</h1>
+            <p>İletişim, sosyal medya, logo/banner, mail ve SEO ayarlarını yönetebilirsiniz.</p>
+        </div>
+
+        <button type="button" class="btn-primary-custom" onclick="openSiteSettingForm()">
+            + Yeni Site Ayarı
+        </button>
+    </div>
+
+    <div class="toolbar-card">
+        <input type="text" id="siteSettingSearch" class="search-input" placeholder="Telefon, mail, dil veya sosyal medya ile ara..." />
+    </div>
+
+    <div id="messageBox"></div>
+
+    <div id="antiForgeryWrapper" style="display:none;">
+        @Html.AntiForgeryToken()
+    </div>
+
+    <div class="table-card">
+        <div id="siteSettingTableWrapper">
+            <div class="loading-box">Yükleniyor...</div>
+        </div>
+    </div>
+</div>
+
+<div class="custom-modal" id="siteSettingModal">
+    <div class="custom-modal-backdrop" onclick="closeSiteSettingModal()"></div>
+    <div class="custom-modal-dialog">
+        <div class="custom-modal-header">
+            <h3 id="siteSettingModalTitle">Site Ayarı Formu</h3>
+            <button type="button" class="modal-close-btn" onclick="closeSiteSettingModal()">×</button>
+        </div>
+        <div class="custom-modal-body" id="siteSettingModalBody">
+            <div class="loading-box">Yükleniyor...</div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .admin-page { padding: 24px; }
+    .page-header {
+        display: flex; justify-content: space-between; align-items: flex-start;
+        gap: 16px; margin-bottom: 20px; flex-wrap: wrap;
+    }
+    .page-header h1 {
+        margin: 0 0 6px 0; font-size: 30px; font-weight: 700; color: #1f2937;
+    }
+    .page-header p { margin: 0; color: #6b7280; font-size: 14px; }
+
+    .toolbar-card, .table-card {
+        background: #fff; border-radius: 18px; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.07);
+        border: 1px solid #eef2f7;
+    }
+    .toolbar-card { padding: 16px; margin-bottom: 20px; }
+    .table-card { padding: 0; overflow: hidden; }
+
+    .search-input {
+        width: 100%; max-width: 420px; height: 46px; border-radius: 12px;
+        border: 1px solid #dbe3ee; padding: 0 14px; outline: none; transition: .2s ease; font-size: 14px;
+    }
+    .search-input:focus {
+        border-color: #6366f1; box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.10);
+    }
+
+    .btn-primary-custom {
+        border: none; background: linear-gradient(135deg, #4f46e5, #7c3aed); color: #fff;
+        height: 46px; padding: 0 18px; border-radius: 12px; font-weight: 600; cursor: pointer; transition: .2s ease;
+    }
+    .btn-primary-custom:hover { transform: translateY(-1px); box-shadow: 0 10px 20px rgba(79, 70, 229, 0.25); }
+
+    .loading-box { padding: 30px; text-align: center; color: #6b7280; }
+
+    .message-alert {
+        padding: 14px 16px; border-radius: 14px; margin-bottom: 16px; font-size: 14px; line-height: 1.6;
+    }
+    .message-alert.success { background: #ecfdf3; color: #027a48; border: 1px solid #a6f4c5; }
+    .message-alert.error { background: #fef3f2; color: #b42318; border: 1px solid #fecdca; }
+
+    .custom-modal { position: fixed; inset: 0; z-index: 9999; display: none; }
+    .custom-modal.show { display: block; }
+    .custom-modal-backdrop {
+        position: absolute; inset: 0; background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(2px);
+    }
+    .custom-modal-dialog {
+        position: relative; width: min(1080px, calc(100% - 24px)); margin: 24px auto; background: #fff;
+        border-radius: 22px; overflow: hidden; box-shadow: 0 20px 60px rgba(2, 6, 23, 0.25);
+        max-height: calc(100vh - 48px); display: flex; flex-direction: column;
+    }
+    .custom-modal-header {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 18px 20px; border-bottom: 1px solid #eef2f7;
+    }
+    .custom-modal-header h3 { margin: 0; font-size: 20px; font-weight: 700; color: #111827; }
+    .custom-modal-body { padding: 20px; overflow-y: auto; }
+    .modal-close-btn {
+        width: 42px; height: 42px; border-radius: 12px; border: none; background: #f3f4f6;
+        cursor: pointer; font-size: 24px; line-height: 1;
+    }
+
+    @@media (max-width: 768px) {
+        .admin-page { padding: 14px; }
+        .page-header { align-items: stretch; }
+        .btn-primary-custom { width: 100%; }
+        .search-input { max-width: 100%; }
+        .custom-modal-dialog {
+            width: calc(100% - 16px); margin: 8px auto; max-height: calc(100vh - 16px); border-radius: 16px;
+        }
+    }
+</style>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        loadSiteSettingTable();
+
+        document.getElementById("siteSettingSearch").addEventListener("input", function () {
+            filterSiteSettingRows(this.value);
+        });
+    });
+
+    async function loadSiteSettingTable() {
+        const wrapper = document.getElementById("siteSettingTableWrapper");
+        wrapper.innerHTML = `<div class="loading-box">Yükleniyor...</div>`;
+
+        const response = await fetch('/Admin/SiteSettings/List', { method: 'GET' });
+        const html = await response.text();
+
+        wrapper.innerHTML = html;
+        filterSiteSettingRows(document.getElementById("siteSettingSearch").value);
+    }
+
+    async function openSiteSettingForm(id = 0) {
+        const modal = document.getElementById("siteSettingModal");
+        const body = document.getElementById("siteSettingModalBody");
+        const title = document.getElementById("siteSettingModalTitle");
+
+        title.innerText = id > 0 ? "Site Ayarı Düzenle" : "Yeni Site Ayarı";
+        body.innerHTML = `<div class="loading-box">Yükleniyor...</div>`;
+        modal.classList.add("show");
+        document.body.style.overflow = "hidden";
+
+        const url = id > 0 ? `/Admin/SiteSettings/Form/${id}` : `/Admin/SiteSettings/Form`;
+
+        try {
+            const response = await fetch(url, { method: 'GET' });
+            const html = await response.text();
+
+            if (!response.ok) {
+                body.innerHTML = `<div class="message-alert error">Form yüklenemedi.<br>HTTP Kod: ${response.status}<br><br><div style="white-space:pre-wrap;">${html}</div></div>`;
+                return;
+            }
+
+            body.innerHTML = html;
+            bindSiteSettingForm();
+        } catch (error) {
+            body.innerHTML = `<div class="message-alert error">Form yüklenirken hata oluştu.<br>${error}</div>`;
+        }
+    }
+
+    function closeSiteSettingModal() {
+        document.getElementById("siteSettingModal").classList.remove("show");
+        document.body.style.overflow = "";
+    }
+
+    async function deleteSiteSetting(id) {
+        if (!confirm("Bu kaydı silmek istediğinize emin misiniz?")) return;
+
+        const token = document.querySelector('#antiForgeryWrapper input[name="__RequestVerificationToken"]').value;
+        const formData = new FormData();
+        formData.append("__RequestVerificationToken", token);
+
+        const response = await fetch(`/Admin/SiteSettings/Delete/${id}`, {
+            method: 'POST',
+            body: formData
+        });
+
+        const result = await response.json();
+
+        showSiteSettingMessage(result.message, result.success);
+
+        if (result.success) {
+            await loadSiteSettingTable();
+        }
+    }
+
+    function showSiteSettingMessage(message, isSuccess) {
+        const box = document.getElementById("messageBox");
+        box.innerHTML = `<div class="message-alert ${isSuccess ? 'success' : 'error'}">${message}</div>`;
+
+        setTimeout(() => {
+            box.innerHTML = "";
+        }, 3500);
+    }
+
+    function filterSiteSettingRows(searchText) {
+        const rows = document.querySelectorAll(".sitesetting-row");
+        const text = (searchText || "").toLocaleLowerCase("tr-TR");
+
+        rows.forEach(row => {
+            const rowText = row.innerText.toLocaleLowerCase("tr-TR");
+            row.style.display = rowText.includes(text) ? "" : "none";
+        });
+    }
+
+    function bindSiteSettingForm() {
+        const form = document.getElementById("siteSettingForm");
+        const logoInput = document.getElementById("siteSettingLogoFile");
+        const bannerInput = document.getElementById("siteSettingBannerFile");
+        const logoPreview = document.getElementById("siteSettingLogoPreview");
+        const bannerPreview = document.getElementById("siteSettingBannerPreview");
+
+        document.querySelectorAll(".site-tab-btn").forEach(btn => {
+            btn.addEventListener("click", function () {
+                const target = this.getAttribute("data-target");
+
+                document.querySelectorAll(".site-tab-btn").forEach(x => x.classList.remove("active"));
+                document.querySelectorAll(".site-tab-pane").forEach(x => x.classList.remove("active"));
+
+                this.classList.add("active");
+                document.getElementById(target).classList.add("active");
+            });
+        });
+
+        if (logoInput && logoPreview) {
+            logoInput.addEventListener("change", function () {
+                const file = this.files[0];
+                if (!file) return;
+
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    logoPreview.src = e.target.result;
+                    logoPreview.style.display = "block";
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        if (bannerInput && bannerPreview) {
+            bannerInput.addEventListener("change", function () {
+                const file = this.files[0];
+                if (!file) return;
+
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    bannerPreview.src = e.target.result;
+                    bannerPreview.style.display = "block";
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        if (form) {
+            form.addEventListener("submit", async function (e) {
+                e.preventDefault();
+
+                const saveBtn = document.getElementById("saveSiteSettingBtn");
+                const formMessage = document.getElementById("siteSettingFormMessage");
+
+                formMessage.innerHTML = "";
+                saveBtn.disabled = true;
+                saveBtn.innerText = "Kaydediliyor...";
+
+                const formData = new FormData(form);
+
+                const response = await fetch('/Admin/SiteSettings/Save', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showSiteSettingMessage(result.message, true);
+                    closeSiteSettingModal();
+                    await loadSiteSettingTable();
+                } else {
+                    formMessage.innerHTML = `<div class="message-alert error">${result.message}</div>`;
+                }
+
+                saveBtn.disabled = false;
+                saveBtn.innerText = "Kaydet";
+            });
+        }
+    }
+</script>

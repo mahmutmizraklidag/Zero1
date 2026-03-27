@@ -1,0 +1,529 @@
+﻿@model Zero1.Areas.Admin.Models.AdminDashboardViewModel
+
+@{
+    ViewData["Title"] = "Admin Anasayfa";
+}
+
+<div class="dashboard-page">
+    <div class="dashboard-hero">
+        <div class="dashboard-hero__content">
+            <span class="hero-badge">Zero1 Yönetim Paneli</span>
+            <h2>İçerik ve sistem yönetimini tek ekrandan takip edin</h2>
+            <p>
+                Projeler, içerikler, kullanıcılar ve site ayarları için hızlı erişim ve genel durum özeti.
+            </p>
+        </div>
+
+        <div class="dashboard-hero__actions">
+            <a href="/Admin/Projects" class="hero-action primary-action">Projelere Git</a>
+            <a href="/Admin/SiteSettings" class="hero-action secondary-action">Site Ayarları</a>
+        </div>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">🗂️</div>
+            <div class="stat-info">
+                <strong>@Model.ProjectCount</strong>
+                <span>Toplam Proje</span>
+            </div>
+            <a href="/Admin/Projects" class="stat-link">Yönet</a>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">🖼️</div>
+            <div class="stat-info">
+                <strong>@Model.ProjectPhotoCount</strong>
+                <span>Proje Görseli</span>
+            </div>
+            <a href="/Admin/Projects" class="stat-link">Galeri</a>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">🎞️</div>
+            <div class="stat-info">
+                <strong>@Model.SliderCount</strong>
+                <span>Slider</span>
+            </div>
+            <a href="/Admin/Slider" class="stat-link">Yönet</a>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">📂</div>
+            <div class="stat-info">
+                <strong>@Model.DivisionCount</strong>
+                <span>Division</span>
+            </div>
+            <a href="/Admin/Division" class="stat-link">Yönet</a>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">🏢</div>
+            <div class="stat-info">
+                <strong>@Model.ReferencesCount</strong>
+                <span>Referans</span>
+            </div>
+            <a href="/Admin/References" class="stat-link">Yönet</a>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">👤</div>
+            <div class="stat-info">
+                <strong>@Model.UserCount</strong>
+                <span>Kullanıcı</span>
+            </div>
+            <a href="/Admin/Users" class="stat-link">Yönet</a>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">⚙️</div>
+            <div class="stat-info">
+                <strong>@Model.SiteSettingCount</strong>
+                <span>Site Ayarı</span>
+            </div>
+            <a href="/Admin/SiteSettings" class="stat-link">Yönet</a>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">📝</div>
+            <div class="stat-info">
+                <strong>@Model.KnowHowCount</strong>
+                <span>Know How</span>
+            </div>
+            <a href="/Admin/KnowHow" class="stat-link">Yönet</a>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">ℹ️</div>
+            <div class="stat-info">
+                <strong>@Model.AboutCount</strong>
+                <span>Hakkımızda</span>
+            </div>
+            <a href="/Admin/About" class="stat-link">Yönet</a>
+        </div>
+    </div>
+
+    <div class="quick-actions-grid">
+        <a href="/Admin/Projects" class="quick-card">
+            <div class="quick-card__icon">➕</div>
+            <div>
+                <strong>Yeni Proje</strong>
+                <span>Proje ve galeri içeriklerini yönetin</span>
+            </div>
+        </a>
+
+        <a href="/Admin/Slider" class="quick-card">
+            <div class="quick-card__icon">🖼️</div>
+            <div>
+                <strong>Slider Düzenle</strong>
+                <span>Anasayfa görsellerini güncelleyin</span>
+            </div>
+        </a>
+
+        <a href="/Admin/References" class="quick-card">
+            <div class="quick-card__icon">🏢</div>
+            <div>
+                <strong>Referans Ekle</strong>
+                <span>Marka ve firma logolarını yönetin</span>
+            </div>
+        </a>
+
+        <a href="/Admin/SiteSettings" class="quick-card">
+            <div class="quick-card__icon">⚙️</div>
+            <div>
+                <strong>Site Ayarları</strong>
+                <span>İletişim, SMTP ve SEO alanlarını yönetin</span>
+            </div>
+        </a>
+    </div>
+
+    <div class="dashboard-panels">
+        <div class="dashboard-panel">
+            <div class="panel-header">
+                <h3>Son Projeler</h3>
+                <a href="/Admin/Projects">Tümünü Gör</a>
+            </div>
+
+            @if (Model.RecentProjects.Any())
+            {
+                <div class="panel-list">
+                    @foreach (var item in Model.RecentProjects)
+                    {
+                        <a href="@item.Url" class="panel-list__item">
+                            <div>
+                                <strong>@item.Title</strong>
+                                <span>@item.SubTitle</span>
+                            </div>
+                            <small>#@item.Id</small>
+                        </a>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="empty-mini">Henüz proje yok.</div>
+            }
+        </div>
+
+        <div class="dashboard-panel">
+            <div class="panel-header">
+                <h3>Son Division Kayıtları</h3>
+                <a href="/Admin/Division">Tümünü Gör</a>
+            </div>
+
+            @if (Model.RecentDivisions.Any())
+            {
+                <div class="panel-list">
+                    @foreach (var item in Model.RecentDivisions)
+                    {
+                        <a href="@item.Url" class="panel-list__item">
+                            <div>
+                                <strong>@item.Title</strong>
+                                <span>@item.SubTitle</span>
+                            </div>
+                            <small>#@item.Id</small>
+                        </a>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="empty-mini">Henüz division kaydı yok.</div>
+            }
+        </div>
+
+        <div class="dashboard-panel">
+            <div class="panel-header">
+                <h3>Son Kullanıcılar</h3>
+                <a href="/Admin/Users">Tümünü Gör</a>
+            </div>
+
+            @if (Model.RecentUsers.Any())
+            {
+                <div class="panel-list">
+                    @foreach (var item in Model.RecentUsers)
+                    {
+                        <a href="@item.Url" class="panel-list__item">
+                            <div>
+                                <strong>@item.Title</strong>
+                                <span>@item.SubTitle</span>
+                            </div>
+                            <small>#@item.Id</small>
+                        </a>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="empty-mini">Henüz kullanıcı yok.</div>
+            }
+        </div>
+    </div>
+</div>
+
+<style>
+    .dashboard-page {
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+    }
+
+    .dashboard-hero {
+        background: linear-gradient(135deg, #111827, #1e293b 55%, #312e81);
+        border-radius: 26px;
+        padding: 28px;
+        color: #fff;
+        display: flex;
+        justify-content: space-between;
+        gap: 20px;
+        align-items: center;
+        box-shadow: 0 18px 40px rgba(15, 23, 42, .18);
+        overflow: hidden;
+    }
+
+    .hero-badge {
+        display: inline-flex;
+        padding: 8px 14px;
+        border-radius: 999px;
+        background: rgba(255,255,255,.12);
+        font-size: 12px;
+        font-weight: 700;
+        margin-bottom: 12px;
+    }
+
+    .dashboard-hero h2 {
+        margin: 0 0 10px 0;
+        font-size: 30px;
+        font-weight: 800;
+        line-height: 1.2;
+    }
+
+    .dashboard-hero p {
+        margin: 0;
+        max-width: 680px;
+        color: rgba(255,255,255,.78);
+        font-size: 14px;
+        line-height: 1.7;
+    }
+
+    .dashboard-hero__actions {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .hero-action {
+        text-decoration: none;
+        padding: 13px 18px;
+        border-radius: 14px;
+        font-weight: 700;
+        transition: .2s ease;
+        white-space: nowrap;
+    }
+
+        .hero-action.primary-action {
+            background: #fff;
+            color: #111827;
+        }
+
+        .hero-action.secondary-action {
+            background: rgba(255,255,255,.10);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,.16);
+        }
+
+        .hero-action:hover {
+            transform: translateY(-1px);
+        }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .stat-card {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 22px;
+        padding: 18px;
+        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .stat-icon {
+        width: 54px;
+        height: 54px;
+        border-radius: 16px;
+        background: linear-gradient(135deg, #eef2ff, #f5f3ff);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        flex-shrink: 0;
+    }
+
+    .stat-info {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+        .stat-info strong {
+            font-size: 28px;
+            line-height: 1;
+            color: #111827;
+            margin-bottom: 6px;
+        }
+
+        .stat-info span {
+            font-size: 13px;
+            color: #6b7280;
+            font-weight: 600;
+        }
+
+    .stat-link {
+        margin-left: auto;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 700;
+        color: #4f46e5;
+        white-space: nowrap;
+    }
+
+    .quick-actions-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .quick-card {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 22px;
+        padding: 18px;
+        text-decoration: none;
+        display: flex;
+        gap: 14px;
+        align-items: flex-start;
+        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
+        transition: .2s ease;
+    }
+
+        .quick-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 16px 34px rgba(15, 23, 42, 0.08);
+        }
+
+    .quick-card__icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 16px;
+        background: linear-gradient(135deg, #4f46e5, #7c3aed);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        flex-shrink: 0;
+    }
+
+    .quick-card strong {
+        display: block;
+        color: #111827;
+        font-size: 16px;
+        margin-bottom: 6px;
+    }
+
+    .quick-card span {
+        color: #6b7280;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .dashboard-panels {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .dashboard-panel {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 22px;
+        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
+        overflow: hidden;
+    }
+
+    .panel-header {
+        padding: 18px 18px 14px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        border-bottom: 1px solid #eef2f7;
+    }
+
+        .panel-header h3 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 800;
+            color: #111827;
+        }
+
+        .panel-header a {
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 700;
+            color: #4f46e5;
+            white-space: nowrap;
+        }
+
+    .panel-list {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .panel-list__item {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: center;
+        padding: 14px 18px;
+        text-decoration: none;
+        border-top: 1px solid #f3f4f6;
+        transition: .2s ease;
+    }
+
+        .panel-list__item:hover {
+            background: #fafbff;
+        }
+
+        .panel-list__item strong {
+            display: block;
+            color: #111827;
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .panel-list__item span {
+            display: block;
+            color: #6b7280;
+            font-size: 12px;
+        }
+
+        .panel-list__item small {
+            color: #94a3b8;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+    .empty-mini {
+        padding: 24px 18px;
+        color: #6b7280;
+        font-size: 14px;
+    }
+
+    @@media (max-width: 1200px) {
+        .stats-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .quick-actions-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .dashboard-panels {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .dashboard-hero {
+            flex-direction: column;
+            align-items: flex-start;
+            padding: 22px;
+        }
+
+            .dashboard-hero h2 {
+                font-size: 24px;
+            }
+
+        .stats-grid,
+        .quick-actions-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .stat-card {
+            flex-wrap: wrap;
+        }
+
+        .stat-link {
+            margin-left: 0;
+        }
+    }
+</style>

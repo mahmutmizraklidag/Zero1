@@ -1,0 +1,152 @@
+﻿@model List<Zero1.Entities.KnowHow>
+
+@if (Model == null || !Model.Any())
+{
+    <div class="empty-state">
+        <div class="empty-icon">📝</div>
+        <h3>Kayıt bulunamadı</h3>
+        <p>Henüz içerik eklenmemiş.</p>
+    </div>
+}
+else
+{
+    <div class="table-responsive-custom">
+        <table class="custom-table">
+            <thead>
+                <tr>
+                    <th>Açıklama</th>
+                    <th style="width:140px;">Dil</th>
+                    <th style="width:170px;">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    var titleText = string.IsNullOrWhiteSpace(item.Title)
+                        ? "-"
+                        : (item.Title.Length > 180 ? item.Title.Substring(0, 180) + "..." : item.Title);
+
+                    <tr class="knowhow-row">
+                        <td>
+                            <div class="desc-cell">@titleText</div>
+                        </td>
+                        <td>
+                            <span class="lang-badge">@item.Language</span>
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <button type="button" class="btn-edit" onclick="openKnowHowForm(@item.Id)">Düzenle</button>
+                                <button type="button" class="btn-delete" onclick="deleteKnowHow(@item.Id)">Sil</button>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+<style>
+    .table-responsive-custom {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .custom-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+        .custom-table thead th {
+            background: #f8fafc;
+            color: #475467;
+            font-size: 13px;
+            font-weight: 700;
+            padding: 16px;
+            border-bottom: 1px solid #e5e7eb;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        .custom-table tbody td {
+            padding: 16px;
+            border-bottom: 1px solid #eef2f7;
+            vertical-align: middle;
+        }
+
+        .custom-table tbody tr:hover {
+            background: #fafbff;
+        }
+
+    .desc-cell {
+        color: #667085;
+        line-height: 1.7;
+        font-size: 14px;
+        white-space: pre-line;
+    }
+
+    .lang-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 72px;
+        padding: 8px 12px;
+        border-radius: 999px;
+        background: #eef2ff;
+        color: #4338ca;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .btn-edit,
+    .btn-delete {
+        border: none;
+        padding: 10px 14px;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: .2s ease;
+    }
+
+    .btn-edit {
+        background: #eff6ff;
+        color: #1d4ed8;
+    }
+
+    .btn-delete {
+        background: #fef2f2;
+        color: #dc2626;
+    }
+
+        .btn-edit:hover,
+        .btn-delete:hover {
+            transform: translateY(-1px);
+        }
+
+    .empty-state {
+        padding: 50px 20px;
+        text-align: center;
+    }
+
+    .empty-icon {
+        font-size: 42px;
+        margin-bottom: 10px;
+    }
+
+    .empty-state h3 {
+        margin: 0 0 8px 0;
+        color: #111827;
+    }
+
+    .empty-state p {
+        margin: 0;
+        color: #6b7280;
+    }
+</style>
