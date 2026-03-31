@@ -225,6 +225,8 @@
 </style>
 
 <script>
+    let projectEditor = null;
+
     document.addEventListener("DOMContentLoaded", function () {
         loadProjectTable();
 
@@ -232,6 +234,36 @@
             filterProjectRows(this.value);
         });
     });
+
+    function initProjectEditor() {
+        const element = document.getElementById("projectDescriptionEditor");
+
+        if (!element) return;
+
+        if (typeof Jodit === "undefined") {
+            console.error("Jodit yüklenemedi.");
+            return;
+        }
+
+        try {
+            if (projectEditor) {
+                projectEditor.destruct();
+                projectEditor = null;
+            }
+
+            if (element.jodit) {
+                element.jodit.destruct();
+            }
+        } catch (e) {
+            console.warn("Eski proje editörü temizlenemedi:", e);
+        }
+
+        projectEditor = Jodit.make("#projectDescriptionEditor", {
+            height: 400,
+            placeholder: "Proje detaylarını yazmaya başlayın.",
+            buttons: "bold,italic,underline,strikethrough,|,ul,ol,|,font,fontsize,paragraph,|,image,table,link,|,align,undo,redo,source"
+        });
+    }
 
     async function loadProjectTable() {
         const wrapper = document.getElementById("projectTableWrapper");
@@ -275,6 +307,10 @@
 
             body.innerHTML = html;
             bindProjectForm();
+
+            setTimeout(() => {
+                initProjectEditor();
+            }, 100);
         } catch (error) {
             body.innerHTML = `
                 <div class="message-alert error">
@@ -287,6 +323,22 @@
     function closeProjectModal() {
         document.getElementById("projectModal").classList.remove("show");
         document.body.style.overflow = "";
+
+        try {
+            if (projectEditor) {
+                projectEditor.destruct();
+                projectEditor = null;
+            }
+
+            const element = document.getElementById("projectDescriptionEditor");
+            if (element && element.jodit) {
+                element.jodit.destruct();
+            }
+        } catch (e) {
+            console.warn("Proje editörü kapatılırken temizlenemedi:", e);
+        }
+
+        document.getElementById("projectModalBody").innerHTML = `<div class="loading-box">Yükleniyor...</div>`;
     }
 
     async function deleteProject(id) {
@@ -448,21 +500,35 @@
                 saveBtn.disabled = true;
                 saveBtn.innerText = "Kaydediliyor...";
 
-                const formData = new FormData(form);
+                try {
+                    if (projectEditor) {
+                        projectEditor.synchronizeValues();
+                    } else {
+                        const element = document.getElementById("projectDescriptionEditor");
+                        if (element && element.jodit) {
+                            element.value = element.jodit.value;
+                        }
+                    }
 
-                const response = await fetch('/Admin/Projects/Save', {
-                    method: 'POST',
-                    body: formData
-                });
+                    const formData = new FormData(form);
 
-                const result = await response.json();
+                    const response = await fetch('/Admin/Projects/Save', {
+                        method: 'POST',
+                        body: formData
+                    });
 
-                if (result.success) {
-                    showProjectMessage(result.message, true);
-                    closeProjectModal();
-                    await loadProjectTable();
-                } else {
-                    formMessage.innerHTML = `<div class="message-alert error">${result.message}</div>`;
+                    const result = await response.json();
+
+                    if (result.success) {
+                        showProjectMessage(result.message, true);
+                        closeProjectModal();
+                        await loadProjectTable();
+                    } else {
+                        formMessage.innerHTML = `<div class="message-alert error">${result.message}</div>`;
+                    }
+                } catch (error) {
+                    console.error(error);
+                    formMessage.innerHTML = `<div class="message-alert error">İşlem sırasında bir hata oluştu.</div>`;
                 }
 
                 saveBtn.disabled = false;

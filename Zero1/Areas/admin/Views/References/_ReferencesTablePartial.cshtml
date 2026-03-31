@@ -27,7 +27,7 @@ else
                         <td>
                             @if (!string.IsNullOrWhiteSpace(item.Image))
                             {
-                                <img src="@Url.Content("~/img/references/" + item.Image)" alt="@item.Name" class="table-image" />
+                                <img src="@Url.Content("~/img/" + item.Image)" alt="@item.Name" class="table-image" style="object-fit:contain;" />
                             }
                             else
                             {

@@ -240,6 +240,8 @@
 </style>
 
 <script>
+    let aboutEditor = null;
+
     document.addEventListener("DOMContentLoaded", function() {
         loadAboutTable();
 
@@ -247,6 +249,36 @@
             filterAboutRows(this.value);
         });
     });
+
+    function initJoditEditor() {
+        const element = document.getElementById("AboutEditor");
+
+        if (!element) return;
+
+        if (typeof Jodit === "undefined") {
+            console.error("Jodit yüklenemedi.");
+            return;
+        }
+
+        try {
+            if (aboutEditor) {
+                aboutEditor.destruct();
+                aboutEditor = null;
+            }
+
+            if (element.jodit) {
+                element.jodit.destruct();
+            }
+        } catch (e) {
+            console.warn("Eski editör instance temizlenemedi:", e);
+        }
+
+        aboutEditor = Jodit.make("#AboutEditor", {
+            height: 400,
+            placeholder: "Buraya detaylı içeriği yazmaya başlayın.",
+            buttons: "bold,italic,underline,strikethrough,|,ul,ol,|,font,fontsize,paragraph,|,image,table,link,|,align,undo,redo,source"
+        });
+    }
 
     async function loadAboutTable() {
         const wrapper = document.getElementById("aboutTableWrapper");
@@ -279,12 +311,32 @@
 
         body.innerHTML = html;
         bindAboutForm();
+
+        setTimeout(() => {
+            initJoditEditor();
+        }, 100);
     }
 
     function closeAboutModal() {
         const modal = document.getElementById("aboutModal");
         modal.classList.remove("show");
         document.body.style.overflow = "";
+
+        try {
+            if (aboutEditor) {
+                aboutEditor.destruct();
+                aboutEditor = null;
+            }
+
+            const element = document.getElementById("AboutEditor");
+            if (element && element.jodit) {
+                element.jodit.destruct();
+            }
+        } catch (e) {
+            console.warn("Editör kapatılırken temizlenemedi:", e);
+        }
+
+        document.getElementById("aboutModalBody").innerHTML = `<div class="loading-box">Yükleniyor...</div>`;
     }
 
     function bindAboutForm() {
@@ -329,21 +381,35 @@
                 saveBtn.disabled = true;
                 saveBtn.innerText = "Kaydediliyor...";
 
-                const formData = new FormData(form);
+                try {
+                    if (aboutEditor) {
+                        aboutEditor.synchronizeValues();
+                    } else {
+                        const element = document.getElementById("AboutEditor");
+                        if (element && element.jodit) {
+                            element.value = element.jodit.value;
+                        }
+                    }
 
-                const response = await fetch('/Admin/About/Save', {
-                    method: 'POST',
-                    body: formData
-                });
+                    const formData = new FormData(form);
 
-                const result = await response.json();
+                    const response = await fetch('/Admin/About/Save', {
+                        method: 'POST',
+                        body: formData
+                    });
 
-                if (result.success) {
-                    showAboutMessage(result.message, true);
-                    closeAboutModal();
-                    await loadAboutTable();
-                } else {
-                    formMessage.innerHTML = `<div class="message-alert error">${result.message}</div>`;
+                    const result = await response.json();
+
+                    if (result.success) {
+                        showAboutMessage(result.message, true);
+                        closeAboutModal();
+                        await loadAboutTable();
+                    } else {
+                        formMessage.innerHTML = `<div class="message-alert error">${result.message}</div>`;
+                    }
+                } catch (error) {
+                    console.error(error);
+                    formMessage.innerHTML = `<div class="message-alert error">İşlem sırasında bir hata oluştu.</div>`;
                 }
 
                 saveBtn.disabled = false;

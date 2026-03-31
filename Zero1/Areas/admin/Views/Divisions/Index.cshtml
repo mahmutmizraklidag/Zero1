@@ -240,6 +240,8 @@
 </style>
 
 <script>
+    let divisionEditor = null;
+
     document.addEventListener("DOMContentLoaded", function() {
         loadDivisionTable();
 
@@ -247,6 +249,36 @@
             filterDivisionRows(this.value);
         });
     });
+
+    function initDivisionEditor() {
+        const element = document.getElementById("divisionDescriptionEditor");
+
+        if (!element) return;
+
+        if (typeof Jodit === "undefined") {
+            console.error("Jodit yüklenemedi.");
+            return;
+        }
+
+        try {
+            if (divisionEditor) {
+                divisionEditor.destruct();
+                divisionEditor = null;
+            }
+
+            if (element.jodit) {
+                element.jodit.destruct();
+            }
+        } catch (e) {
+            console.warn("Eski division editörü temizlenemedi:", e);
+        }
+
+        divisionEditor = Jodit.make("#divisionDescriptionEditor", {
+            height: 400,
+            placeholder: "Buraya detaylı içeriği yazmaya başlayın.",
+            buttons: "bold,italic,underline,strikethrough,|,ul,ol,|,font,fontsize,paragraph,|,image,table,link,|,align,undo,redo,source"
+        });
+    }
 
     async function loadDivisionTable() {
         const wrapper = document.getElementById("divisionTableWrapper");
@@ -279,12 +311,32 @@
 
         body.innerHTML = html;
         bindDivisionForm();
+
+        setTimeout(() => {
+            initDivisionEditor();
+        }, 100);
     }
 
     function closeDivisionModal() {
         const modal = document.getElementById("divisionModal");
         modal.classList.remove("show");
         document.body.style.overflow = "";
+
+        try {
+            if (divisionEditor) {
+                divisionEditor.destruct();
+                divisionEditor = null;
+            }
+
+            const element = document.getElementById("divisionDescriptionEditor");
+            if (element && element.jodit) {
+                element.jodit.destruct();
+            }
+        } catch (e) {
+            console.warn("Division editörü kapatılırken temizlenemedi:", e);
+        }
+
+        document.getElementById("divisionModalBody").innerHTML = `<div class="loading-box">Yükleniyor...</div>`;
     }
 
     function bindDivisionForm() {
@@ -342,21 +394,35 @@
                 saveBtn.disabled = true;
                 saveBtn.innerText = "Kaydediliyor...";
 
-                const formData = new FormData(form);
+                try {
+                    if (divisionEditor) {
+                        divisionEditor.synchronizeValues();
+                    } else {
+                        const element = document.getElementById("divisionDescriptionEditor");
+                        if (element && element.jodit) {
+                            element.value = element.jodit.value;
+                        }
+                    }
 
-                const response = await fetch('/Admin/Divisions/Save', {
-                    method: 'POST',
-                    body: formData
-                });
+                    const formData = new FormData(form);
 
-                const result = await response.json();
+                    const response = await fetch('/Admin/Divisions/Save', {
+                        method: 'POST',
+                        body: formData
+                    });
 
-                if (result.success) {
-                    showDivisionMessage(result.message, true);
-                    closeDivisionModal();
-                    await loadDivisionTable();
-                } else {
-                    formMessage.innerHTML = `<div class="message-alert error">${result.message}</div>`;
+                    const result = await response.json();
+
+                    if (result.success) {
+                        showDivisionMessage(result.message, true);
+                        closeDivisionModal();
+                        await loadDivisionTable();
+                    } else {
+                        formMessage.innerHTML = `<div class="message-alert error">${result.message}</div>`;
+                    }
+                } catch (error) {
+                    console.error(error);
+                    formMessage.innerHTML = `<div class="message-alert error">İşlem sırasında bir hata oluştu.</div>`;
                 }
 
                 saveBtn.disabled = false;

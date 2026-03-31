@@ -1,0 +1,151 @@
+﻿
+<header class="transparent">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="de-flex">
+                    <div class="de-flex-col">
+                        <div id="logo">
+                            <a asp-area="tr" asp-controller="TrHome" asp-action="Index">
+                                <img class="logo-main" src="@Url.Content("~/images/logo.svg")" alt="">
+                                <img class="logo-scroll" src="@Url.Content("~/images/logo.svg")" alt="">
+                                <img class="logo-mobile" src="@Url.Content("~/images/logo.svg")" alt="">
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="de-flex-col">
+                        <div class="de-flex-col header-col-mid">
+                            <ul id="mainmenu">
+                                <li>
+                                    <a class="menu-item active"
+                                    asp-area="tr"
+                                       asp-controller="TrHome"
+                                       asp-action="Index"
+                                       asp-fragment="section-hero">Anasayfa</a>
+                                </li>
+
+                                <li>
+                                    <a class="menu-item"
+                                       asp-area="tr"
+                                       asp-controller="TrHome"
+                                       asp-action="Index"
+                                       asp-fragment="section-about">Hakkımızda</a>
+                                </li>
+
+                                <li>
+                                    <a class="menu-item"
+                                       asp-area="tr"
+                                       asp-controller="TrHome"
+                                       asp-action="Index"
+                                       asp-fragment="section-why-attend">Faaliyet Alanları</a>
+                                </li>
+
+                                <li>
+                                    <a class="menu-item"
+                                       asp-area="tr"
+                                       asp-controller="TrHome"
+                                       asp-action="Index"
+                                       asp-fragment="section-knowhow">Ne Yapıyoruz</a>
+                                </li>
+
+                                <li>
+                                    <a class="menu-item"
+                                       asp-area="tr"
+                                       asp-controller="TrHome"
+                                       asp-action="Index"
+                                       asp-fragment="section-schedule">Projeler</a>
+                                </li>
+
+                                <li>
+                                    <a class="menu-item"
+                                       asp-area="tr"
+                                       asp-controller="TrHome"
+                                       asp-action="Index"
+                                       asp-fragment="section-tickets">Referanslar</a>
+                                </li>
+
+                                <li>
+                                    <a class="menu-item"
+                                       asp-area="tr"
+                                       asp-controller="TrHome"
+                                       asp-action="Index"
+                                       asp-fragment="section-venue">İletişim</a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="de-flex-col">
+                        <div class="menu_side_area">
+                            <div class="language-switcher">
+                                <a asp-area=""
+                                    asp-controller="Home"
+                                       asp-action="Index"
+                                       class="lang-link ">
+                                    EN
+                                </a>
+
+                                <span class="lang-divider">/</span>
+
+                                <a asp-area="tr"
+                                    asp-controller="TrHome"
+                                       asp-action="Index"
+                                       class="lang-link active">
+                                    TR
+                                </a>
+                            </div>
+
+                            <span id="menu-btn"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<style>
+    .menu_side_area {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+    }
+
+    .language-switcher {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        line-height: 1;
+    }
+
+    .lang-link {
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: .8px;
+        text-decoration: none;
+        color: rgba(255,255,255,.75);
+        transition: all .25s ease;
+    }
+
+        .lang-link:hover,
+        .lang-link.active {
+            color: #fff;
+        }
+
+    .lang-divider {
+        color: rgba(255,255,255,.45);
+        font-size: 13px;
+    }
+
+    @@media (max-width: 991.98px) {
+        .menu_side_area {
+            gap: 14px;
+        }
+
+        .lang-link {
+            font-size: 13px;
+        }
+    }
+</style>
+

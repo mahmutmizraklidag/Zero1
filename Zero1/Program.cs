@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
 using Zero1.Data;
+using Zero1.Entities;
+using Zero1.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -42,6 +44,28 @@ app.UseRouting();
 
 app.UseAuthentication();
 app.UseAuthorization();
+
+app.Use((context, next) =>
+{
+    var dbcontext = context.RequestServices.GetRequiredService<DatabaseContext>();
+
+    DataRequestModel.ClearData();
+
+
+
+    DataRequestModel.SiteSetting =
+        dbcontext.SiteSettings.FirstOrDefault()
+        ?? new SiteSetting(); // null kalmasın
+
+    //DataRequestModel.About =
+    //    dbcontext.Abouts.FirstOrDefault(x => x.Language.ToString() == lang)
+    //    ?? new About();
+    //DataRequestModel.Services =
+    //    dbcontext.Services.Where(x => x.Language.ToString() == lang)
+    //            .OrderBy(s => s.Title).ToList();
+
+    return next();
+});
 
 app.MapControllerRoute(
             name: "admin",

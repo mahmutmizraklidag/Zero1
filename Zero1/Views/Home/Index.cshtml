@@ -1,24 +1,31 @@
-﻿@*SLİDER*@
-<section id="section-hero" class="section-dark text-light no-top no-bottom relative overflow-hidden z-1000">
-    <div class="mh-800">
+﻿@using System.Globalization
+
+@model HomepageVm
+@{
+    ViewData["Title"] = string.IsNullOrEmpty(DataRequestModel.SiteSetting.MetaTitle) ? "Home" : DataRequestModel.SiteSetting.MetaTitle;
+    ViewData["MetaDescription"] = string.IsNullOrEmpty(DataRequestModel.SiteSetting.MetaDescription) ? "Home Zero 1 Electric & Automation" : DataRequestModel.SiteSetting.MetaDescription;
+    ViewData["MetaKeywords"] = string.IsNullOrEmpty(DataRequestModel.SiteSetting.Keywords) ? "Home Zero 1 Electric & Automation" : DataRequestModel.SiteSetting.Keywords;
+    var trCulture = new CultureInfo("tr-TR");
+}
+@*SLİDER*@
+<section id="section-hero" class="section-dark text-light no-top no-bottom relative overflow-hidden z-1000 custom-hero-slider">
+    <div class="hero-slider-wrap">
         <div class="swiper hero-swiper">
             <div class="swiper-wrapper">
 
                 <!-- Slide 1 -->
                 <div class="swiper-slide">
-                    <div class="swiper-inner d-flex align-items-center" data-bgimage="url(images/slider/1.webp)">
+                    <div class="swiper-inner hero-slide-bg d-flex align-items-center justify-content-center"
+                         style="background-image:url('images/slider/1.webp');">
                         <div class="sw-overlay op-6"></div>
                         <div class="gradient-edge-bottom"></div>
 
                         <div class="container relative z-2">
                             <div class="row justify-content-center">
                                 <div class="col-lg-10 text-center">
-                                   @*  <div class="subtitle wow fadeInUp" data-wow-delay=".2s">The Future of Intelligence</div> *@
-                                    <h1 class="fs-72 text-uppercase fs-sm-12vw mb-4 lh-1 wow fadeInUp" data-wow-delay=".4s">
-                                        Electric & Automation
+                                    <h1 class="hero-slide-title wow fadeInUp" data-wow-delay=".4s">
+                                        Electric &amp; Automation
                                     </h1>
-                                   
-                                    <div class="spacer-single"></div>
                                 </div>
                             </div>
                         </div>
@@ -27,19 +34,17 @@
 
                 <!-- Slide 2 -->
                 <div class="swiper-slide">
-                    <div class="swiper-inner d-flex align-items-center" data-bgimage="url(images/slider/2.webp)">
+                    <div class="swiper-inner hero-slide-bg d-flex align-items-center justify-content-center"
+                         style="background-image:url('images/slider/2.webp');">
                         <div class="sw-overlay op-6"></div>
                         <div class="gradient-edge-bottom"></div>
 
                         <div class="container relative z-2">
                             <div class="row justify-content-center">
                                 <div class="col-lg-10 text-center">
-                                   
-                                    <h1 class="fs-72 text-uppercase fs-sm-12vw mb-4 lh-1 wow fadeInUp" data-wow-delay=".4s">
-                                        Process & Mechanic
+                                    <h1 class="hero-slide-title wow fadeInUp" data-wow-delay=".4s">
+                                        Process &amp; Mechanic
                                     </h1>
-                                   
-                                    <div class="spacer-single"></div>
                                 </div>
                             </div>
                         </div>
@@ -48,19 +53,17 @@
 
                 <!-- Slide 3 -->
                 <div class="swiper-slide">
-                    <div class="swiper-inner d-flex align-items-center" data-bgimage="url(images/slider/3.webp)">
+                    <div class="swiper-inner hero-slide-bg d-flex align-items-center justify-content-center"
+                         style="background-image:url('images/slider/3.webp');">
                         <div class="sw-overlay op-6"></div>
                         <div class="gradient-edge-bottom"></div>
 
                         <div class="container relative z-2">
                             <div class="row justify-content-center">
                                 <div class="col-lg-10 text-center">
-                                   
-                                    <h1 class="fs-72 text-uppercase fs-sm-12vw mb-4 lh-1 wow fadeInUp" data-wow-delay=".4s">
+                                    <h1 class="hero-slide-title wow fadeInUp" data-wow-delay=".4s">
                                         Filling Technologies
                                     </h1>
-                                 
-                                    <div class="spacer-single"></div>
                                 </div>
                             </div>
                         </div>
@@ -75,8 +78,99 @@
         </div>
     </div>
 </section>
-@*SLİDER*@
 
+<style>
+    .custom-hero-slider .hero-slider-wrap {
+        min-height: 800px;
+    }
+
+    .custom-hero-slider .hero-slide-bg {
+        min-height: 800px;
+        background-repeat: no-repeat;
+        background-position: center center;
+        background-size: cover;
+        position: relative;
+    }
+
+    .custom-hero-slider .hero-slide-title {
+        margin: 0;
+        padding: 0 18px;
+        font-size: clamp(34px, 5.8vw, 72px);
+        line-height: 1.08;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: #fff;
+        word-break: break-word;
+        text-shadow: 0 8px 24px rgba(0, 0, 0, .35);
+    }
+
+    .custom-hero-slider .swiper-button-prev,
+    .custom-hero-slider .swiper-button-next {
+        color: #fff;
+    }
+
+    .custom-hero-slider .swiper-pagination {
+        z-index: 5;
+    }
+
+    @@media (max-width: 1199.98px) {
+        .custom-hero-slider .hero-slider-wrap,
+        .custom-hero-slider .hero-slide-bg {
+            min-height: 700px;
+        }
+    }
+
+    @@media (max-width: 991.98px) {
+        .custom-hero-slider .hero-slider-wrap,
+        .custom-hero-slider .hero-slide-bg {
+            min-height: 620px;
+        }
+
+        .custom-hero-slider .hero-slide-title {
+            font-size: clamp(30px, 7.2vw, 56px);
+            line-height: 1.1;
+            padding: 0 20px;
+        }
+    }
+
+    @@media (max-width: 767.98px) {
+        .custom-hero-slider .hero-slider-wrap,
+        .custom-hero-slider .hero-slide-bg {
+            min-height: 520px;
+        }
+
+        .custom-hero-slider .hero-slide-bg {
+            background-size: contain;
+            background-color: #111;
+            background-position: center center;
+        }
+
+        .custom-hero-slider .hero-slide-title {
+            font-size: clamp(24px, 8.2vw, 38px);
+            line-height: 1.12;
+            padding: 0 24px;
+        }
+
+        .custom-hero-slider .swiper-button-prev,
+        .custom-hero-slider .swiper-button-next {
+            display: none;
+        }
+    }
+
+    @@media (max-width: 575.98px) {
+        .custom-hero-slider .hero-slider-wrap,
+        .custom-hero-slider .hero-slide-bg {
+            min-height: 460px;
+        }
+
+        .custom-hero-slider .hero-slide-title {
+            font-size: clamp(22px, 8.5vw, 32px);
+            line-height: 1.15;
+            padding: 0 8px;
+        }
+    }
+</style>
+@*SLİDER*@
 @*ABOUT*@
 <section id="section-about" class="bg-dark section-dark text-light">
     <div class="container">
@@ -86,53 +180,8 @@
             <div class="col-lg-6">
                 <div class="py-5 my-2">
                     <div class="row g-4">
-                        <h2 class="wow fadeInUp" data-wow-delay=".4s">Who We Are</h2>
-                        <div class="col-md-6">
-                            <div class="wow fadeInUp" data-wow-delay=".2s">
-                                <h4 class="mb-3 text-white">Who We Are ?</h4>
-                                <p class="mb-0">
-                                    For more than 20 years on a global scale, we have a professional team with a lot of
-                                    experience at world standards, especially in food & beverage, chemistry, waste and
-                                    pharmaceutical processes.
-                                </p>
-                            </div>
-                        </div>
-
-                        <div class="col-md-6">
-                            <div class="wow fadeInUp" data-wow-delay=".3s">
-                                <h4 class="mb-3 text-white">Our Goal and Mission</h4>
-                                <p class="mb-0">
-                                    With this valuable process knowledge acquired, our goal is to establish a long-term
-                                    business partnership by offering special modular and standardized electrical and
-                                    automation solutions to machinery manufacturers and businesses, especially engineering
-                                    companies. This partnership relationship aims for mutual growth and sustainable development.
-                                </p>
-                            </div>
-                        </div>
-
-                        <div class="col-md-6">
-                            <div class="wow fadeInUp" data-wow-delay=".4s">
-                                <h4 class="mb-3 text-white">Our Experience and Knowledge</h4>
-                                <p class="mb-0">
-                                    By working in compliance with world-class terminology and methodology, we offer special
-                                    solutions to our stakeholders in the sector, especially engineering companies. The deep
-                                    knowledge we have gained over the past 20 years in food, beverage, chemistry and
-                                    pharmaceutical processes enables us to produce special, efficient and reliable solutions
-                                    for our customers.
-                                </p>
-                            </div>
-                        </div>
-
-                        <div class="col-md-6">
-                            <div class="wow fadeInUp" data-wow-delay=".5s">
-                                <h4 class="mb-3 text-white">The Difference in Our Solutions</h4>
-                                <p class="mb-0">
-                                    The solutions we offer optimize business processes with the latest technology and support
-                                    sustainable success through modular, standardized designs that give customers the flexibility
-                                    to meet their unique needs.
-                                </p>
-                            </div>
-                        </div>
+                        <h2 class="wow fadeInUp" data-wow-delay=".4s">@Model.about.Title</h2>
+                        @Html.Raw(Model.about.Description)
                     </div>
                 </div>
             </div>
@@ -454,8 +503,8 @@
                         <div class="abs p-40 bottom-0 z-2">
                             <div class="relative wow fadeInUp">
                                 <h4 class="mb-2">
-                                    <a href="/division/cutting-edge-knowledge" class="division-title-link">
-                                        Cutting-Edge Knowledge
+                                    <a asp-controller="Division" asp-action="Index" class="division-title-link">
+                                        Electric & Automation
                                     </a>
                                 </h4>
                                 <p class="mb-0">Stay ahead of the curve with insights from AI leaders shaping tomorrow’s technology.</p>
@@ -474,8 +523,8 @@
                         <div class="abs p-40 bottom-0 z-2">
                             <div class="relative wow fadeInUp">
                                 <h4 class="mb-2">
-                                    <a href="/division/hands-on-learning" class="division-title-link">
-                                        Hands-On Learning
+                                    <a asp-controller="Division" asp-action="Index" class="division-title-link">
+                                        Process & Mechanic
                                     </a>
                                 </h4>
                                 <p class="mb-0">Join live workshops and labs to build practical skills in AI and machine learning.</p>
@@ -494,8 +543,8 @@
                         <div class="abs p-40 bottom-0 z-2">
                             <div class="relative wow fadeInUp">
                                 <h4 class="mb-2">
-                                    <a href="/division/global-networking" class="division-title-link">
-                                        Global Networking
+                                    <a asp-controller="Division" asp-action="Index" class="division-title-link">
+                                        Filling Technologies
                                     </a>
                                 </h4>
                                 <p class="mb-0">Meet developers, founders, and researchers from around the world to collaborate and grow.</p>
@@ -545,111 +594,20 @@
         <div class="knowhow-list-wrap">
             <div class="knowhow-scroll" id="knowhowScroll">
                 <div class="row g-4" id="knowhowRow">
-
+                    @{
+                        var knowhowNumber = 1;
+                    }
+                    @foreach(var item in Model.KnowHows)
+                    {
                     <div class="col-lg-6 knowhow-col">
                         <div class="knowhow-item wow fadeInUp" data-wow-delay=".1s">
-                            <span class="knowhow-number">01</span>
-                            <p>Process and Pasteurizer (Otas and Codex. Siemens Simatic Manager, TIA Portal, WinCC, SQL)</p>
+                            <span class="knowhow-number">@knowhowNumber</span>
+                            <p>@item.Title</p>
                         </div>
                     </div>
-
-                    <div class="col-lg-6 knowhow-col">
-                        <div class="knowhow-item wow fadeInUp" data-wow-delay=".15s">
-                            <span class="knowhow-number">02</span>
-                            <p>Aseptic Filling Line (Rockwell Automation Allen Bradley RSX500 studio and Wonderware)</p>
-                        </div>
-                    </div>
-
-                    <div class="col-lg-6 knowhow-col">
-                        <div class="knowhow-item wow fadeInUp" data-wow-delay=".2s">
-                            <span class="knowhow-number">03</span>
-                            <p>Conveyors and Packing System (Siemens Simatic manager and WinCC Flexible)</p>
-                        </div>
-                    </div>
-
-                    <div class="col-lg-6 knowhow-col">
-                        <div class="knowhow-item wow fadeInUp" data-wow-delay=".25s">
-                            <span class="knowhow-number">04</span>
-                            <p>Process and UHT (Siemens Simatic manager – TIA Portal WinCC and WinCC Flexible)</p>
-                        </div>
-                    </div>
-
-                    <div class="col-lg-6 knowhow-col">
-                        <div class="knowhow-item wow fadeInUp" data-wow-delay=".3s">
-                            <span class="knowhow-number">05</span>
-                            <p>Spray Dryer (Siemens Simatic manager – TIA Portal WinCC and WinCC Flexible – IFIX SCADA systems)</p>
-                        </div>
-                    </div>
-
-                    <div class="col-lg-6 knowhow-col">
-                        <div class="knowhow-item wow fadeInUp" data-wow-delay=".35s">
-                            <span class="knowhow-number">06</span>
-                            <p>Evaporation (Siemens Simatic manager – TIA Portal WinCC and WinCC Flexible)</p>
-                        </div>
-                    </div>
-
-                    <div class="col-lg-6 knowhow-col">
-                        <div class="knowhow-item wow fadeInUp" data-wow-delay=".4s">
-                            <span class="knowhow-number">07</span>
-                            <p>Cheese Process and Filling (Rockwell Automation Allen Bradley series studio and Wonderware)</p>
-                        </div>
-                    </div>
-
-                    <div class="col-lg-6 knowhow-col">
-                        <div class="knowhow-item wow fadeInUp" data-wow-delay=".45s">
-                            <span class="knowhow-number">08</span>
-                            <p>Freeze Dryer Process and Machine (Rockwell Automation Allen Bradley RSX500 studio and Wonderware)</p>
-                        </div>
-                    </div>
-
-                    <div class="col-lg-6 knowhow-col">
-                        <div class="knowhow-item">
-                            <span class="knowhow-number">09</span>
-                            <p>Homogenizer (Siemens Logo Automation systems)</p>
-                        </div>
-                    </div>
-
-                    <div class="col-lg-6 knowhow-col">
-                        <div class="knowhow-item">
-                            <span class="knowhow-number">10</span>
-                            <p>Separation and Decanter (Local and Marine) (IO Panel, Siemens Simatic manager – TIA Portal WinCC and WinCC Flexible)</p>
-                        </div>
-                    </div>
-
-                    <div class="col-lg-6 knowhow-col">
-                        <div class="knowhow-item">
-                            <span class="knowhow-number">11</span>
-                            <p>Filtration (Siemens Simatic manager and WinCC Flexible)</p>
-                        </div>
-                    </div>
-
-                    <div class="col-lg-6 knowhow-col">
-                        <div class="knowhow-item">
-                            <span class="knowhow-number">12</span>
-                            <p>Food Solution (B&amp;R Automation Studio, Siemens and Allen Bradley Systems)</p>
-                        </div>
-                    </div>
-
-                    <div class="col-lg-6 knowhow-col">
-                        <div class="knowhow-item">
-                            <span class="knowhow-number">13</span>
-                            <p>Pharma (Siemens Automation systems with validation standards)</p>
-                        </div>
-                    </div>
-
-                    <div class="col-lg-6 knowhow-col">
-                        <div class="knowhow-item">
-                            <span class="knowhow-number">14</span>
-                            <p>Refrigeration (Local and Marine) (OMNI PANEL and Siemens Automation systems)</p>
-                        </div>
-                    </div>
-
-                    <div class="col-lg-6 knowhow-col">
-                        <div class="knowhow-item">
-                            <span class="knowhow-number">15</span>
-                            <p>Process Instruments and Flow Equipment</p>
-                        </div>
-                    </div>
+                    knowhowNumber++;
+                    }
+                 
 
                 </div>
             </div>
@@ -799,7 +757,7 @@
                 <div class="swiper-wrapper">
 
                     <div class="swiper-slide">
-                        <a href="news-single.html" class="project-card d-block hover relative rounded-20 overflow-hidden text-light">
+                        <a asp-controller="Project" asp-action="Index" class="project-card d-block hover relative rounded-20 overflow-hidden text-light">
                             <img src="images/news/s1.webp" class="w-100 hover-scale-1-1" alt="">
                             <div class="absolute start-0 bottom-0 p-4 z-2">
                                 <h4>The AI Conference 2026 Set to Discuss AGI and Neural Architectures in SF</h4>
@@ -809,7 +767,7 @@
                     </div>
 
                     <div class="swiper-slide">
-                        <a href="news-single.html" class="project-card d-block hover relative rounded-20 overflow-hidden text-light">
+                        <a asp-controller="Project" asp-action="Index" class="project-card d-block hover relative rounded-20 overflow-hidden text-light">
                             <img src="images/news/s2.webp" class="w-100 hover-scale-1-1" alt="">
                             <div class="absolute start-0 bottom-0 p-4 z-2">
                                 <h4>Tony Blair Advocates for AI Integration in UK Healthcare and Education</h4>
@@ -819,7 +777,7 @@
                     </div>
 
                     <div class="swiper-slide">
-                        <a href="news-single.html" class="project-card d-block hover relative rounded-20 overflow-hidden text-light">
+                        <a asp-controller="Project" asp-action="Index" class="project-card d-block hover relative rounded-20 overflow-hidden text-light">
                             <img src="images/news/s3.webp" class="w-100 hover-scale-1-1" alt="">
                             <div class="absolute start-0 bottom-0 p-4 z-2">
                                 <h4>Apple's WWDC 2026 Faces Low Investor Expectations Over Siri AI Delay</h4>
@@ -829,7 +787,7 @@
                     </div>
 
                     <div class="swiper-slide">
-                        <a href="news-single.html" class="project-card d-block hover relative rounded-20 overflow-hidden text-light">
+                        <a asp-controller="Project" asp-action="Index" class="project-card d-block hover relative rounded-20 overflow-hidden text-light">
                             <img src="images/news/s4.webp" class="w-100 hover-scale-1-1" alt="">
                             <div class="absolute start-0 bottom-0 p-4 z-2">
                                 <h4>NYC Tech Week Highlights Human Skills' Value in AI-Dominated Discussions</h4>
@@ -839,7 +797,7 @@
                     </div>
 
                     <div class="swiper-slide">
-                        <a href="news-single.html" class="project-card d-block hover relative rounded-20 overflow-hidden text-light">
+                        <a asp-controller="Project" asp-action="Index" class="project-card d-block hover relative rounded-20 overflow-hidden text-light">
                             <img src="images/news/s5.webp" class="w-100 hover-scale-1-1" alt="">
                             <div class="absolute start-0 bottom-0 p-4 z-2">
                                 <h4>Data + AI Summit 2026 to Explore Data Engineering and Machine Learning</h4>
@@ -849,7 +807,7 @@
                     </div>
 
                     <div class="swiper-slide">
-                        <a href="news-single.html" class="project-card d-block hover relative rounded-20 overflow-hidden text-light">
+                        <a asp-controller="Project" asp-action="Index" class="project-card d-block hover relative rounded-20 overflow-hidden text-light">
                             <img src="images/news/s6.webp" class="w-100 hover-scale-1-1" alt="">
                             <div class="absolute start-0 bottom-0 p-4 z-2">
                                 <h4>World Summit AI 2026 in Amsterdam to Focus on Generative AI Trends</h4>
@@ -1023,42 +981,78 @@
 
 @*REFERENCE*@
 <section id="section-tickets">
-     <div class="row g-4 justify-content-center">
-            <div class="col-lg-7 text-center">
-                <div class="subtitle wow fadeInUp mb-3">References</div>
-                <h2 class="wow fadeInUp" data-wow-delay=".2s">
-                    Our References Worldwide
-                </h2>
-            </div>
+    <div class="row g-4 justify-content-center">
+        <div class="col-lg-7 text-center">
+            <div class="subtitle wow fadeInUp mb-3">References</div>
+            <h2 class="wow fadeInUp" data-wow-delay=".2s">
+                Our References Worldwide
+            </h2>
         </div>
+    </div>
 </section>
 
-<section class="bg-dark section-dark pt-80 relative jarallax" aria-label="section" >
+<section class="bg-dark section-dark pt-80 relative jarallax" aria-label="section">
     <img src="images/background/1.webp" class="jarallax-img" alt="">
     <div class="gradient-edge-top"></div>
     <div class="gradient-edge-bottom"></div>
     <div class="sw-overlay op-8"></div>
-    <div class="container">
-       
-        <div class="row g-4">
 
+    <div class="container">
+        <div class="row g-4">
             <div class="col-md-12 wow fadeInUp">
-                <div class="owl-6 no-alpha owl-carousel owl-theme wow mask-right">
-                    <img src="images/logo-light/1.webp" class="w-100 px-4" alt="">
-                    <img src="images/logo-light/2.webp" class="w-100 px-4" alt="">
-                    <img src="images/logo-light/3.webp" class="w-100 px-4" alt="">
-                    <img src="images/logo-light/4.webp" class="w-100 px-4" alt="">
-                    <img src="images/logo-light/5.webp" class="w-100 px-4" alt="">
-                    <img src="images/logo-light/6.webp" class="w-100 px-4" alt="">
-                    <img src="images/logo-light/7.webp" class="w-100 px-4" alt="">
-                    <img src="images/logo-light/8.webp" class="w-100 px-4" alt="">
-                    <img src="images/logo-light/9.webp" class="w-100 px-4" alt="">
-                    <img src="images/logo-light/10.webp" class="w-100 px-4" alt="">
+                <div class="owl-6 no-alpha owl-carousel owl-theme wow mask-right reference-carousel">
+                    @foreach (var item in Model.References)
+                    {
+                        <div class="reference-logo-item">
+                            <img src="img/@item.Image" alt="@item.Name" class="reference-logo-img">
+                        </div>
+                    }
                 </div>
             </div>
         </div>
     </div>
 </section>
+
+<style>
+    .reference-carousel .owl-stage {
+        display: flex;
+        align-items: stretch;
+    }
+
+    .reference-carousel .owl-item {
+        display: flex;
+    }
+
+    .reference-logo-item {
+        width: 100%;
+        min-height: 140px;
+        padding: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+    }
+
+    .reference-logo-img {
+        max-width: 100%;
+        max-height: 80px;
+        width: auto !important;
+        height: auto !important;
+        object-fit: contain;
+        margin: 0 auto;
+    }
+
+    @@media (max-width: 767.98px) {
+        .reference-logo-item {
+            min-height: 110px;
+            padding: 16px;
+        }
+
+        .reference-logo-img {
+            max-height: 65px;
+        }
+    }
+</style>
 @*REFERENCE*@
 
 
@@ -1081,7 +1075,7 @@
 
             <div class="col-sm-6">
                 <div class="rounded-1 overflow-hidden wow scale-in-mask venue-map-wrap">
-                    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3124.787664019987!2d27.26576607632858!3d38.44637327318984!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x14b962a916b9ca53%3A0x7c9f73f830db5562!2sZero1%20Electric%20%26%20Automation!5e0!3m2!1str!2str!4v1774529290083!5m2!1str!2str"
+                    <iframe src="@DataRequestModel.SiteSetting.mapLink"
                             width="100%"
                             height="100%"
                             style="border:0;"
@@ -1108,8 +1102,8 @@
                 <div class="d-flex justify-content-center wow fadeInUp" data-wow-delay=".4s">
                     <i class="fs-60 id-color icofont-phone"></i>
                     <div class="ms-3">
-                        <h4 class="mb-0">Telefon</h4>
-                        <p>Call: +1 123 456 789</p>
+                        <h4 class="mb-0">Phone</h4>
+                        <p>@DataRequestModel.SiteSetting.Phone</p>
                     </div>
                 </div>
             </div>
@@ -1119,7 +1113,7 @@
                     <i class="fs-60 id-color icofont-envelope"></i>
                     <div class="ms-3">
                         <h4 class="mb-0">E-Mail</h4>
-                        <p>contact@aivent.com</p>
+                        <p>@DataRequestModel.SiteSetting.Email</p>
                     </div>
                 </div>
             </div>
