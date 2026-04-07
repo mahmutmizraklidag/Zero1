@@ -7,9 +7,9 @@
                     <div class="de-flex-col">
                         <div id="logo">
                             <a asp-area="tr" asp-controller="TrHome" asp-action="Index">
-                                <img class="logo-main" src="@Url.Content("~/images/logo.svg")" alt="">
-                                <img class="logo-scroll" src="@Url.Content("~/images/logo.svg")" alt="">
-                                <img class="logo-mobile" src="@Url.Content("~/images/logo.svg")" alt="">
+                                <img class="logo-main"   src="@Url.Content("~/img/"+DataRequestModel.SiteSetting.Logo)" alt="">
+                                <img class="logo-scroll" src="@Url.Content("~/img/"+DataRequestModel.SiteSetting.Logo)" alt="">
+                                <img class="logo-mobile" src="@Url.Content("~/img/"+DataRequestModel.SiteSetting.Logo)" alt="">
                             </a>
                         </div>
                     </div>
@@ -46,7 +46,7 @@
                                        asp-area="tr"
                                        asp-controller="TrHome"
                                        asp-action="Index"
-                                       asp-fragment="section-knowhow">Ne Yapıyoruz</a>
+                                       asp-fragment="section-knowhow">Bilgi Birikimimiz</a>
                                 </li>
 
                                 <li>

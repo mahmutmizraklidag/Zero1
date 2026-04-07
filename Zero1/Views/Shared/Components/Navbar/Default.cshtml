@@ -7,9 +7,9 @@
                     <div class="de-flex-col">
                         <div id="logo">
                             <a asp-controller="Home" asp-action="Index">
-                                <img class="logo-main" src="@Url.Content("~/images/logo.svg")" alt="">
-                                <img class="logo-scroll" src="@Url.Content("~/images/logo.svg")" alt="">
-                                <img class="logo-mobile" src="@Url.Content("~/images/logo.svg")" alt="">
+                                <img class="logo-main" src="@Url.Content("~/img/"+DataRequestModel.SiteSetting.Logo)" alt="">
+                                <img class="logo-scroll" src="@Url.Content("~/img/" + DataRequestModel.SiteSetting.Logo)" alt="">
+                                <img class="logo-mobile" src="@Url.Content("~/img/" + DataRequestModel.SiteSetting.Logo)" alt="">
                             </a>
                         </div>
                     </div>

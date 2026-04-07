@@ -28,7 +28,7 @@ else
                         <td>
                             @if (!string.IsNullOrWhiteSpace(item.Logo))
                             {
-                                <img src="@Url.Content("~/img/site-settings/" + item.Logo)" alt="Logo" class="table-image" />
+                                <img src="@Url.Content("~/img/" + item.Logo)" alt="Logo" class="table-image" />
                             }
                             else
                             {
@@ -70,7 +70,7 @@ else
     .custom-table tbody tr:hover { background: #fafbff; }
 
     .table-image {
-        width: 64px; height: 64px; object-fit: contain; border-radius: 14px; border: 1px solid #e5e7eb; background: #fff;
+        width: 64px; height: 64px; object-fit: contain; border-radius: 14px; border: 1px solid #e5e7eb; background: #1f2ab5;
     }
     .no-image {
         width: 64px; height: 64px; border-radius: 14px; background: #f3f4f6;

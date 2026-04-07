@@ -29,7 +29,7 @@ namespace Zero1.Controllers
         public async Task<IActionResult> List()
         {
             var items = await _context.Set<KnowHow>()
-                .OrderByDescending(x => x.Id)
+                .OrderBy(x => x.Id)
                 .ToListAsync();
 
             return PartialView("_KnowHowTablePartial", items);

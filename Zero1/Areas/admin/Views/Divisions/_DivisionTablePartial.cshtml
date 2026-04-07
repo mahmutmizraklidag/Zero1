@@ -33,7 +33,7 @@ else
                         <td>
                             @if (!string.IsNullOrWhiteSpace(item.Image))
                             {
-                                <img src="@Url.Content("~/img/division/" + item.Image)" alt="@item.Title" class="table-image" />
+                                <img src="@Url.Content("~/img/" + item.Image)" alt="@item.Title" class="table-image" />
                             }
                             else
                             {

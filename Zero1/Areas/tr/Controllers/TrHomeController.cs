@@ -19,10 +19,10 @@ namespace Zero1.Areas.tr.Controllers
         public IActionResult Index()
         {
             var referenceModel = _context.References.ToList();
-            var sliders = _context.Sliders.Where(x => x.Language.ToString() == "En").ToList();
-            var projects = _context.Projects.Where(x => x.Language.ToString() == "En").ToList();
-            var knowHows = _context.KnowHows.Where(x => x.Language.ToString() == "En").ToList();
-            var about = _context.Abouts.Where(x => x.Language.ToString() == "En").FirstOrDefault();
+            var sliders = _context.Sliders.Where(x => x.Language.ToString() == "Tr").ToList();
+            var projects = _context.Projects.Where(x => x.Language.ToString() == "Tr").ToList();
+            var knowHows = _context.KnowHows.Where(x => x.Language.ToString() == "Tr").ToList();
+            var about = _context.Abouts.Where(x => x.Language.ToString() == "Tr").FirstOrDefault();
             var model = new HomepageVm
             {
                 References = referenceModel,

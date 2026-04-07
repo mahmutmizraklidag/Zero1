@@ -10,12 +10,29 @@
                         BCA 94107
                     </div>
                     <div>
-                        <img src="images/logo.svg" @* class="w-150px" *@ alt=""><br>
+                        <img src="@Url.Content("~/img/" + DataRequestModel.SiteSetting.Logo)" @* class="w-150px" *@ alt=""><br>
                         <div class="social-icons mb-sm-30 mt-4">
-                            <a href="#"><i class="fa-brands fa-facebook-f"></i></a>
-                            <a href="#"><i class="fa-brands fa-instagram"></i></a>
-                            <a href="#"><i class="fa-brands fa-twitter"></i></a>
-                            <a href="#"><i class="fa-brands fa-youtube"></i></a>
+                            @if (!string.IsNullOrEmpty(DataRequestModel.SiteSetting.Facebook))
+                            {
+                                <a href="@DataRequestModel.SiteSetting.Facebook" target="_blank"><i class="fa-brands fa-facebook-f"></i></a>
+                            }
+                            @if (!string.IsNullOrEmpty(DataRequestModel.SiteSetting.Instagram))
+                            {
+                                <a href="@DataRequestModel.SiteSetting.Instagram" target="_blank"><i class="fa-brands fa-instagram"></i></a>
+                            }
+                            @if (!string.IsNullOrEmpty(DataRequestModel.SiteSetting.Twitter))
+                            {
+                                <a href="@DataRequestModel.SiteSetting.Twitter" target="_blank"><i class="fa-brands fa-twitter"></i></a>
+                            }
+                            @if (!string.IsNullOrEmpty(DataRequestModel.SiteSetting.YouTube))
+                            {
+                                <a href="@DataRequestModel.SiteSetting.YouTube" target="_blank"><i class="fa-brands fa-youtube"></i></a>
+                            }
+                            @if (!string.IsNullOrEmpty(DataRequestModel.SiteSetting.LinkedIn))
+                            {
+                                <a href="@DataRequestModel.SiteSetting.LinkedIn" target="_blank"><i class="fa-brands fa-linkedin-in"></i></a>
+                            }
+                            
                         </div>
 
                     </div>
@@ -32,10 +49,20 @@
         <div class="container">
             <div class="row">
                 <div class="col-md-12 text-center">
-                    Copyright 2026 - Zero1 by <a ></a>Ideio Creative
+                    Copyright 2026 - Zero1 by <a class="ideio" href="https://www.ideiocreative.com" target="_blank" >Ideio Creative</a>
                 </div>
             </div>
         </div>
     </div>
 </footer>
 <!-- footer end -->
+
+                              <style>
+                            .ideio {
+                                color: #fff !important;
+                                text-decoration: none !important;
+    }
+    .ideio:hover {
+        color: #754df0 !important;}
+
+                        </style>
